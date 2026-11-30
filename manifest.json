@@ -1,23 +1,22 @@
 {
   "name": "Baiano Store",
   "short_name": "Baiano Store",
-  "description": "Sua loja de TMs e Pokémon",
+  "description": "Loja de TMs, Silver e Pokémon",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1e2638",
+  "background_color": "#0a0e17",
   "theme_color": "#d8213a",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "icon.png",
+      "src": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

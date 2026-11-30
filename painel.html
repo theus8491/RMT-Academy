@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#d8213a">
+<meta name="google" content="notranslate">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -55,7 +56,8 @@ tailwind.config = { theme: { extend: { colors: {
           <span class="block font-pixel text-[8px] tracking-[.15em] text-[#fff0c2]">GESTÃO DE PRODUTOS</span>
         </span>
       </a>
-      <div class="flex gap-2">
+      <div class="flex gap-2 items-center">
+        <span id="vendedorLogado" class="border-2 border-[#ffd35a] bg-[#ffd35a] text-[#671324] px-3 py-2 font-display text-xl font-bold shadow-[2px_2px_0_#81152a]">🧢 ...</span>
         <a href="index.html" class="border-2 border-[#8a1528] bg-[#bd1c33] px-3 py-2 font-display text-xl font-bold text-[#fff0c2] no-underline shadow-[2px_2px_0_#731123]">Ver Loja</a>
         <button class="border-2 border-[#8a1528] bg-[#bd1c33] px-3 py-2 font-display text-xl font-bold text-[#fff0c2] shadow-[2px_2px_0_#731123]" onclick="sairAdmin()">Sair</button>
       </div>
@@ -94,8 +96,8 @@ tailwind.config = { theme: { extend: { colors: {
 
           <div>
             <label class="block text-lg font-bold text-[#26392f] mb-1">Preço em Silver (kk)</label>
-            <input type="text" id="prodKk" class="form-input" placeholder="Digite o que quiser: 1kk, 2.5kk, 500kk..." required>
-            <p class="text-sm text-[#536251] mt-1">Pode digitar letras e números livremente (ex: 1kk, 2.5kk).</p>
+            <input type="text" id="prodKk" class="form-input" placeholder="Ex: 1kk, 2.5kk, 500kk..." required>
+            <p class="text-sm text-[#536251] mt-1">Pode digitar letras e números livremente.</p>
           </div>
 
           <div>
@@ -106,7 +108,7 @@ tailwind.config = { theme: { extend: { colors: {
           <div class="md:col-span-2">
             <label class="block text-lg font-bold text-[#26392f] mb-1">Link da Imagem (ou ID do Pokémon)</label>
             <input type="text" id="prodImagem" class="form-input" placeholder="A imagem da TM será preenchida automaticamente" required>
-            <p class="text-sm text-[#536251] mt-1">Para TMs, a imagem será puxada da PokéAPI pelo tipo do golpe. Para Pokémon, coloque o número da Pokédex (ex: 25 para Pikachu).</p>
+            <p class="text-sm text-[#536251] mt-1">Para TMs, a imagem será puxada da PokéAPI. Para Pokémon, coloque o número da Pokédex.</p>
           </div>
 
           <div class="md:col-span-2 flex items-center gap-4 bg-[#cbd8b4] p-3 border-2 border-[#83917b]">
@@ -127,7 +129,7 @@ tailwind.config = { theme: { extend: { colors: {
       <div class="card mb-8">
         <h2 class="text-3xl font-bold text-[#26392f] mb-4 border-b-4 border-[#83917b] pb-2">⚡ Cadastro em Massa de TMs</h2>
         <p class="text-lg text-[#536251] mb-4">
-          Cole quantas TMs quiser. Defina <b>um único preço em silver</b> e ele será aplicado a todas. A <b>sprite é puxada automaticamente da PokéAPI</b> e o <b>estoque individual</b> é lido da linha.
+          Cole quantas TMs quiser. Defina <b>um único preço em silver</b> e ele será aplicado a todas.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -139,7 +141,7 @@ tailwind.config = { theme: { extend: { colors: {
               placeholder="waterfall x32&#10;acid spray x1&#10;flamethrower x22&#10;..."></textarea>
             <div class="flex justify-between items-center mt-1">
               <p class="text-sm text-[#536251]">
-                Formato: <b>nome xQTD</b> (ex: <code>waterfall x32</code>). Se não colocar <code>xQTD</code>, usa o estoque padrão abaixo.
+                Formato: <b>nome xQTD</b> (ex: <code>waterfall x32</code>).
               </p>
               <p class="text-sm font-bold text-[#26392f]">Detectadas: <span id="tmsLoteContador">0</span></p>
             </div>
@@ -185,7 +187,11 @@ tailwind.config = { theme: { extend: { colors: {
 
       <!-- Lista de Produtos -->
       <div class="card">
-        <h2 class="text-3xl font-bold text-[#26392f] mb-4 border-b-4 border-[#83917b] pb-2">📦 Produtos Cadastrados</h2>
+        <div class="flex flex-wrap justify-between items-center mb-4 border-b-4 border-[#83917b] pb-2">
+            <h2 class="text-3xl font-bold text-[#26392f]">📦 Produtos Cadastrados</h2>
+            <!-- BOTÃO APAGAR TUDO AQUI -->
+            <button type="button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 border-2 border-red-900 shadow-[2px_2px_0_#7f1d1d] text-lg mt-2 sm:mt-0" onclick="apagarTudo()">🗑️ Apagar Tudo</button>
+        </div>
         
         <div class="flex gap-2 mb-4 flex-wrap">
           <button class="tab-btn active" onclick="filtrarLista('todos', this)">Todos</button>
@@ -200,6 +206,7 @@ tailwind.config = { theme: { extend: { colors: {
               <tr class="bg-[#cbd8b4] text-[#26392f] font-bold border-b-4 border-[#83917b]">
                 <th class="p-3 text-lg">Tipo</th>
                 <th class="p-3 text-lg">Nome</th>
+                <th class="p-3 text-lg">Vendedor</th>
                 <th class="p-3 text-lg">Preço (R$)</th>
                 <th class="p-3 text-lg">Preço (Silver)</th>
                 <th class="p-3 text-lg">Estoque</th>
@@ -207,7 +214,7 @@ tailwind.config = { theme: { extend: { colors: {
               </tr>
             </thead>
             <tbody id="tabelaProdutos">
-              <tr><td colspan="6" class="text-center p-4 text-xl">Carregando produtos...</td></tr>
+              <tr><td colspan="7" class="text-center p-4 text-xl">Carregando produtos...</td></tr>
             </tbody>
           </table>
         </div>
@@ -236,6 +243,33 @@ let timeoutBusca = null;
 let listaGolpesOriginal = []; 
 const spriteCache = {};
 
+// 🔧 NICK DO ADMIN (usado como vendedor)
+let NICK_VENDEDOR = '';
+
+// ==========================================
+// 🔧 PROTEÇÃO DO PAINEL (silenciosa, sem alertas)
+// ==========================================
+async function protegerPainel() {
+  const nick = sessionStorage.getItem('baiano_admin_logado');
+  if (!nick) {
+    window.location.href = 'index.html';
+    return false;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('admins').select('nome').eq('nome', nick).single();
+
+  if (error || !data) {
+    sessionStorage.removeItem('baiano_admin_logado');
+    window.location.href = 'index.html';
+    return false;
+  }
+
+  NICK_VENDEDOR = data.nome;
+  document.getElementById('vendedorLogado').textContent = '🧢 ' + NICK_VENDEDOR;
+  return true;
+}
+
 // ==========================================
 // INTEGRAÇÃO COM A POKÉAPI (AUTOCOMPLETE)
 // ==========================================
@@ -244,7 +278,6 @@ async function carregarTodosGolpes() {
     const res = await fetch('https://pokeapi.co/api/v2/move?limit=1000');
     const data = await res.json();
     listaGolpesOriginal = data.results.map(m => m.name);
-    console.log("PokéAPI carregada! Total de golpes:", listaGolpesOriginal.length);
   } catch (e) {
     console.error("Erro ao carregar lista de golpes", e);
   }
@@ -330,7 +363,7 @@ async function carregarProdutos() {
   
   if (error) {
     console.error(error);
-    document.getElementById('tabelaProdutos').innerHTML = '<tr><td colspan="6" class="text-center p-4 text-red-600">Erro ao carregar produtos.</td></tr>';
+    document.getElementById('tabelaProdutos').innerHTML = '<tr><td colspan="7" class="text-center p-4 text-red-600">Erro ao carregar produtos.</td></tr>';
     return;
   }
 
@@ -345,18 +378,22 @@ function renderizarTabela() {
   const filtrados = filtroAtual === 'todos' ? produtosCache : produtosCache.filter(p => p.tipo === filtroAtual);
 
   if (filtrados.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-4 text-xl text-[#536251]">Nenhum produto encontrado.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-xl text-[#536251]">Nenhum produto encontrado.</td></tr>';
     return;
   }
 
   filtrados.forEach(prod => {
     let icone = prod.tipo === 'tm' ? '⚡' : prod.tipo === 'silver' ? '💰' : '🎮';
     let textoKk = prod.kk ? `<span class="text-green-700 font-bold">${prod.kk}</span>` : '<span class="text-gray-400">-</span>';
+    let textoVendedor = prod.vendedor
+      ? `<span class="bg-[#ffd35a] border-2 border-[#671324] text-[#671324] px-2 py-0.5 text-base font-bold">🧢 ${prod.vendedor}</span>`
+      : `<span class="text-red-600 font-bold">⚠️ sem vendedor</span>`;
 
     tbody.innerHTML += `
       <tr class="border-b-2 border-[#cbd8b4] hover:bg-[#e5edcf]">
         <td class="p-3 text-xl">${icone} ${prod.tipo.toUpperCase()}</td>
         <td class="p-3 text-xl font-bold text-[#26392f]">${prod.nome}</td>
+        <td class="p-3 text-xl">${textoVendedor}</td>
         <td class="p-3 text-xl text-[#d8213a] font-bold">R$ ${prod.preco}</td>
         <td class="p-3 text-xl">${textoKk}</td>
         <td class="p-3 text-xl">
@@ -379,10 +416,16 @@ function filtrarLista(tipo, btn) {
 }
 
 // ==========================================
-// SALVAR / EDITAR / DELETAR
+// SALVAR / EDITAR / DELETAR / APAGAR TUDO
 // ==========================================
 async function salvarProduto(event) {
   event.preventDefault();
+
+  if (!NICK_VENDEDOR) {
+    alert('Sessão expirada. Faça login de novo.');
+    window.location.href = 'index.html';
+    return;
+  }
   
   const btn = document.getElementById('btnSalvar');
   btn.disabled = true;
@@ -395,7 +438,7 @@ async function salvarProduto(event) {
   const estoque = parseInt(document.getElementById('prodEstoque').value);
   const imagem = document.getElementById('prodImagem').value.trim();
 
-  const dados = { tipo, nome, preco, kk, estoque, imagem };
+  const dados = { tipo, nome, preco, kk, estoque, imagem, vendedor: NICK_VENDEDOR };
   let error;
 
   if (editandoId) {
@@ -442,11 +485,29 @@ function prepararEdicao(id) {
 
 async function deletarProduto(id) {
   if (!confirm("Tem certeza que deseja excluir este produto?")) return;
-
   const { error } = await supabaseClient.from('produtos').delete().eq('id', id);
-  
   if (error) alert("Erro ao excluir: " + error.message);
   else carregarProdutos();
+}
+
+async function apagarTudo() {
+  if (!confirm("⚠️ CUIDADO!\n\nIsso vai apagar TODOS os produtos do banco de dados. Tem certeza absoluta?")) return;
+  
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = 'Apagando...';
+
+  const { error } = await supabaseClient.from('produtos').delete().neq('id', 0);
+  
+  btn.disabled = false;
+  btn.textContent = '🗑️ Apagar Tudo';
+  
+  if (error) {
+    alert("Erro ao apagar tudo: " + error.message);
+  } else {
+    alert("✅ Todos os produtos foram apagados!");
+    carregarProdutos();
+  }
 }
 
 function limparFormulario() {
@@ -461,6 +522,7 @@ function limparFormulario() {
 }
 
 function sairAdmin() {
+  sessionStorage.removeItem('baiano_admin_logado');
   window.location.href = 'index.html';
 }
 
@@ -520,8 +582,7 @@ function atualizarContadorTms() {
   const raw = document.getElementById('tmsLoteInput').value;
   const itens = parseTmsComEstoque(raw);
   const totalUnidades = itens.reduce((s, i) => s + i.estoque, 0);
-  document.getElementById('tmsLoteContador').textContent =
-    `${itens.length} TM(s) · ${totalUnidades} unidades`;
+  document.getElementById('tmsLoteContador').textContent = `${itens.length} TM(s) · ${totalUnidades} unidades`;
 }
 
 function setProgresso(atual, total) {
@@ -541,6 +602,12 @@ function chunk(arr, size) {
 }
 
 async function salvarLoteTms() {
+  if (!NICK_VENDEDOR) {
+    alert('Sessão expirada. Faça login de novo.');
+    window.location.href = 'index.html';
+    return;
+  }
+
   const btn = document.getElementById('btnSalvarLoteTms');
   const feedback = document.getElementById('tmsLoteFeedback');
 
@@ -568,7 +635,7 @@ async function salvarLoteTms() {
 
   const { data: existentes, error: errFetch } = await supabaseClient
     .from('produtos')
-    .select('id, nome, kk, preco, estoque, imagem')
+    .select('id, nome, kk, preco, estoque, imagem, vendedor')
     .eq('tipo', 'tm');
 
   if (errFetch) {
@@ -604,7 +671,8 @@ async function salvarLoteTms() {
               kk: kk,
               preco: preco,
               estoque: estoque,
-              imagem: img || atual.imagem || ''
+              imagem: img || atual.imagem || '',
+              vendedor: NICK_VENDEDOR
             }
           });
         }
@@ -615,10 +683,10 @@ async function salvarLoteTms() {
           preco: preco,
           kk: kk,
           estoque: estoque,
-          imagem: img || ''
+          imagem: img || '',
+          vendedor: NICK_VENDEDOR
         });
       }
-
       processados++;
       setProgresso(processados, itens.length);
     }
@@ -655,6 +723,7 @@ async function salvarLoteTms() {
       <p class="text-blue-700 font-bold">↻ ${atualizados} TM(s) atualizada(s)</p>
       <p class="text-[#536251]">· ${ignorados} ignorada(s)</p>
       <p class="text-[#536251]">🖼️ ${comSprite} sprite(s) puxada(s) da PokéAPI</p>
+      <p class="text-[#536251]">🧢 Vendedor: <b>${NICK_VENDEDOR}</b></p>
     </div>
   `;
 
@@ -679,7 +748,10 @@ function limparLoteTms() {
 // ==========================================
 // INICIALIZAÇÃO
 // ==========================================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  const ok = await protegerPainel();
+  if (!ok) return;
+
   carregarTodosGolpes();
   carregarProdutos();
 });
