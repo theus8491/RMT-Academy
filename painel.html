@@ -58,6 +58,7 @@ tailwind.config = { theme: { extend: { colors: {
       </a>
       <div class="flex gap-2 items-center">
         <span id="vendedorLogado" class="border-2 border-[#ffd35a] bg-[#ffd35a] text-[#671324] px-3 py-2 font-display text-xl font-bold shadow-[2px_2px_0_#81152a]">🧢 ...</span>
+        <button class="border-2 border-[#168b68] bg-[#168b68] px-3 py-2 font-display text-xl font-bold text-[#fff0c2] shadow-[2px_2px_0_#0a4030]" onclick="abrirModalLogs()">📋 Logs</button>
         <a href="index.html" class="border-2 border-[#8a1528] bg-[#bd1c33] px-3 py-2 font-display text-xl font-bold text-[#fff0c2] no-underline shadow-[2px_2px_0_#731123]">Ver Loja</a>
         <button class="border-2 border-[#8a1528] bg-[#bd1c33] px-3 py-2 font-display text-xl font-bold text-[#fff0c2] shadow-[2px_2px_0_#731123]" onclick="sairAdmin()">Sair</button>
       </div>
@@ -189,7 +190,6 @@ tailwind.config = { theme: { extend: { colors: {
       <div class="card">
         <div class="flex flex-wrap justify-between items-center mb-4 border-b-4 border-[#83917b] pb-2">
             <h2 class="text-3xl font-bold text-[#26392f]">📦 Produtos Cadastrados</h2>
-            <!-- BOTÃO APAGAR TUDO AQUI -->
             <button type="button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 border-2 border-red-900 shadow-[2px_2px_0_#7f1d1d] text-lg mt-2 sm:mt-0" onclick="apagarTudo()">🗑️ Apagar Tudo</button>
         </div>
         
@@ -228,6 +228,49 @@ tailwind.config = { theme: { extend: { colors: {
   </div>
 </div>
 
+<!-- 🔧 MODAL LOGIN -->
+<div id="modalLogin" style="display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; background-color:rgba(10,14,23,0.92); backdrop-filter:blur(4px);">
+  <div style="background-color:#dce8c6; border:4px solid #304438; padding:24px; width:100%; max-width:400px; box-shadow:8px 8px 0 #111;">
+    <div class="text-center mb-6">
+      <span class="text-5xl block mb-2">🔐</span>
+      <h2 class="font-pixel text-sm text-[#293a31]">ACESSO ADMINISTRATIVO</h2>
+    </div>
+    <label class="block text-xl font-bold text-[#26392f] mb-1">Nickname</label>
+    <input type="text" id="adminNick" class="form-input" placeholder="Digite seu nick"
+           name="campo_a1" autocomplete="off" autocorrect="off" autocapitalize="off"
+           spellcheck="false" readonly
+           onfocus="this.removeAttribute('readonly')"
+           onkeydown="if(event.key==='Enter') processarLoginAdmin()">
+    <label class="block text-xl font-bold text-[#26392f] mb-1 mt-3">Senha</label>
+    <input type="text" id="adminSenha" class="form-input" placeholder="Digite sua senha"
+           name="campo_b2" autocomplete="off" autocorrect="off" autocapitalize="off"
+           spellcheck="false" readonly
+           style="-webkit-text-security: disc; text-security: disc;"
+           onfocus="this.removeAttribute('readonly')"
+           onkeydown="if(event.key==='Enter') processarLoginAdmin()">
+    <p class="text-lg font-bold text-red-600 mt-2 hidden" id="adminErro">Nick ou senha incorretos!</p>
+    <button class="btn btn-success w-full py-3 mt-4" onclick="processarLoginAdmin()">Entrar no Painel</button>
+    <a href="index.html" class="block text-center mt-3 text-lg font-bold text-[#536251] underline">Voltar pra loja</a>
+  </div>
+</div>
+
+<!-- 🔧 MODAL LOGS -->
+<div id="modalLogs" style="display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; background-color:rgba(10,14,23,0.85); backdrop-filter:blur(4px);">
+  <div style="background-color:#dce8c6; border:4px solid #304438; padding:24px; width:100%; max-width:720px; box-shadow:8px 8px 0 #111; max-height:90vh; overflow-y:auto;">
+    <div class="text-center mb-4">
+      <span class="text-5xl block mb-2">📋</span>
+      <h2 class="font-pixel text-sm text-[#293a31]">LOGS DE PEDIDOS</h2>
+    </div>
+    <div id="logsLista" style="max-height:60vh; overflow-y:auto;">
+      <p class="text-center text-xl text-[#536251] p-4">Carregando logs...</p>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-success w-full" onclick="carregarLogs()">🔄 Atualizar</button>
+      <button class="btn w-full bg-gray-500 border-gray-700 hover:bg-gray-600" onclick="fecharModalLogs()">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ==========================================
 // CONEXÃO COM O SUPABASE
@@ -242,26 +285,56 @@ let editandoId = null;
 let timeoutBusca = null;
 let listaGolpesOriginal = []; 
 const spriteCache = {};
-
-// 🔧 NICK DO ADMIN (usado como vendedor)
 let NICK_VENDEDOR = '';
 
 // ==========================================
-// 🔧 PROTEÇÃO DO PAINEL (silenciosa, sem alertas)
+// LOGIN NO PRÓPRIO PAINEL
 // ==========================================
+function mostrarModalLogin() {
+  var modal = document.getElementById('modalLogin');
+  modal.style.display = 'flex';
+  var nick = document.getElementById('adminNick');
+  var senha = document.getElementById('adminSenha');
+  nick.value = ''; senha.value = '';
+  nick.setAttribute('readonly', 'readonly'); senha.setAttribute('readonly', 'readonly');
+  document.getElementById('adminErro').classList.add('hidden');
+  setTimeout(function(){ nick.value = ''; senha.value = ''; nick.focus(); }, 150);
+}
+
+function esconderModalLogin() { document.getElementById('modalLogin').style.display = 'none'; }
+
+async function processarLoginAdmin() {
+  var nickEl = document.getElementById('adminNick');
+  var senhaEl = document.getElementById('adminSenha');
+  nickEl.removeAttribute('readonly'); senhaEl.removeAttribute('readonly');
+
+  const nick = nickEl.value.trim(); const senha = senhaEl.value.trim();
+  const erro = document.getElementById('adminErro');
+  if (!nick || !senha) return;
+  erro.classList.add('hidden');
+
+  const { data, error } = await supabaseClient.from('admins').select('*').eq('nome', nick).eq('senha', senha).single();
+
+  if (error || !data) { erro.classList.remove('hidden'); return; }
+
+  sessionStorage.setItem('baiano_admin_logado', data.nome);
+  NICK_VENDEDOR = data.nome;
+  document.getElementById('vendedorLogado').textContent = '🧢 ' + NICK_VENDEDOR;
+  esconderModalLogin();
+
+  // 🔧 CORREÇÃO: Inicia as buscas SÓ DEPOIS que o login for confirmado
+  carregarTodosGolpes();
+  carregarProdutos();
+}
+
 async function protegerPainel() {
   const nick = sessionStorage.getItem('baiano_admin_logado');
-  if (!nick) {
-    window.location.href = 'index.html';
-    return false;
-  }
+  if (!nick) { mostrarModalLogin(); return false; }
 
-  const { data, error } = await supabaseClient
-    .from('admins').select('nome').eq('nome', nick).single();
-
+  const { data, error } = await supabaseClient.from('admins').select('nome').eq('nome', nick).single();
   if (error || !data) {
     sessionStorage.removeItem('baiano_admin_logado');
-    window.location.href = 'index.html';
+    mostrarModalLogin();
     return false;
   }
 
@@ -270,14 +343,22 @@ async function protegerPainel() {
   return true;
 }
 
+function sairAdmin() {
+  sessionStorage.removeItem('baiano_admin_logado');
+  NICK_VENDEDOR = '';
+  document.getElementById('vendedorLogado').textContent = '🧢 ...';
+  mostrarModalLogin();
+}
+
 // ==========================================
-// INTEGRAÇÃO COM A POKÉAPI (AUTOCOMPLETE)
+// POKÉAPI (AUTOCOMPLETE E SPRITE)
 // ==========================================
 async function carregarTodosGolpes() {
   try {
     const res = await fetch('https://pokeapi.co/api/v2/move?limit=1000');
     const data = await res.json();
     listaGolpesOriginal = data.results.map(m => m.name);
+    console.log("PokéAPI pronta. Golpes:", listaGolpesOriginal.length);
   } catch (e) {
     console.error("Erro ao carregar lista de golpes", e);
   }
@@ -286,16 +367,11 @@ async function carregarTodosGolpes() {
 function buscarSugestoesGolpe(termo) {
   clearTimeout(timeoutBusca);
   const datalist = document.getElementById('lista-golpes');
-  
-  if (termo.length < 2) {
-    datalist.innerHTML = '';
-    return;
-  }
+  if (termo.length < 2) { datalist.innerHTML = ''; return; }
 
   timeoutBusca = setTimeout(() => {
     const termoBusca = termo.toLowerCase();
     const filtrados = listaGolpesOriginal.filter(m => m.includes(termoBusca)).slice(0, 5);
-    
     datalist.innerHTML = '';
     filtrados.forEach(nome => {
       const option = document.createElement('option');
@@ -308,50 +384,32 @@ function buscarSugestoesGolpe(termo) {
 document.getElementById('prodNome').addEventListener('change', async function(e) {
   const nomeGolpe = e.target.value.trim().toLowerCase();
   if (!nomeGolpe) return;
-
   const tipoSelect = document.getElementById('prodTipo').value;
   if (tipoSelect !== 'tm') return;
 
   try {
     const res = await fetch(`https://pokeapi.co/api/v2/move/${nomeGolpe}`);
     if (!res.ok) return; 
-    
     const data = await res.json();
     const tipo = data.type.name; 
     const urlImagem = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-${tipo}.png`;
-    
     document.getElementById('prodImagem').value = urlImagem;
     atualizarPreview(urlImagem);
-    
   } catch (error) {
     console.log("Golpe não encontrado na PokéAPI.");
   }
 });
 
-document.getElementById('prodImagem').addEventListener('input', function(e) {
-  atualizarPreview(e.target.value);
-});
+document.getElementById('prodImagem').addEventListener('input', function(e) { atualizarPreview(e.target.value); });
 
 function atualizarPreview(url) {
   const img = document.getElementById('imgPreview');
   const txt = document.getElementById('previewTexto');
-  
   if (url && url.length > 5) {
-    img.src = url;
-    img.style.display = 'block';
-    txt.style.display = 'none';
-    
-    img.onerror = function() {
-      img.style.display = 'none';
-      txt.style.display = 'block';
-      txt.textContent = 'Imagem inválida ou não encontrada';
-      txt.style.color = '#d8213a';
-    };
+    img.src = url; img.style.display = 'block'; txt.style.display = 'none';
+    img.onerror = function() { img.style.display = 'none'; txt.style.display = 'block'; txt.textContent = 'Imagem inválida'; txt.style.color = '#d8213a'; };
   } else {
-    img.style.display = 'none';
-    txt.style.display = 'block';
-    txt.textContent = 'Nenhuma imagem selecionada';
-    txt.style.color = '#536251';
+    img.style.display = 'none'; txt.style.display = 'block'; txt.textContent = 'Nenhuma imagem selecionada'; txt.style.color = '#536251';
   }
 }
 
@@ -360,13 +418,10 @@ function atualizarPreview(url) {
 // ==========================================
 async function carregarProdutos() {
   const { data, error } = await supabaseClient.from('produtos').select('*').order('id', { ascending: false });
-  
   if (error) {
-    console.error(error);
     document.getElementById('tabelaProdutos').innerHTML = '<tr><td colspan="7" class="text-center p-4 text-red-600">Erro ao carregar produtos.</td></tr>';
     return;
   }
-
   produtosCache = data;
   renderizarTabela();
 }
@@ -374,7 +429,6 @@ async function carregarProdutos() {
 function renderizarTabela() {
   const tbody = document.getElementById('tabelaProdutos');
   tbody.innerHTML = '';
-
   const filtrados = filtroAtual === 'todos' ? produtosCache : produtosCache.filter(p => p.tipo === filtroAtual);
 
   if (filtrados.length === 0) {
@@ -385,9 +439,7 @@ function renderizarTabela() {
   filtrados.forEach(prod => {
     let icone = prod.tipo === 'tm' ? '⚡' : prod.tipo === 'silver' ? '💰' : '🎮';
     let textoKk = prod.kk ? `<span class="text-green-700 font-bold">${prod.kk}</span>` : '<span class="text-gray-400">-</span>';
-    let textoVendedor = prod.vendedor
-      ? `<span class="bg-[#ffd35a] border-2 border-[#671324] text-[#671324] px-2 py-0.5 text-base font-bold">🧢 ${prod.vendedor}</span>`
-      : `<span class="text-red-600 font-bold">⚠️ sem vendedor</span>`;
+    let textoVendedor = prod.vendedor ? `<span class="bg-[#ffd35a] border-2 border-[#671324] text-[#671324] px-2 py-0.5 text-base font-bold">🧢 ${prod.vendedor}</span>` : `<span class="text-red-600 font-bold">⚠️ sem vendedor</span>`;
 
     tbody.innerHTML += `
       <tr class="border-b-2 border-[#cbd8b4] hover:bg-[#e5edcf]">
@@ -396,9 +448,7 @@ function renderizarTabela() {
         <td class="p-3 text-xl">${textoVendedor}</td>
         <td class="p-3 text-xl text-[#d8213a] font-bold">R$ ${prod.preco}</td>
         <td class="p-3 text-xl">${textoKk}</td>
-        <td class="p-3 text-xl">
-          <span class="${prod.estoque > 0 ? 'text-green-600' : 'text-red-600 font-bold'}">${prod.estoque} un.</span>
-        </td>
+        <td class="p-3 text-xl"><span class="${prod.estoque > 0 ? 'text-green-600' : 'text-red-600 font-bold'}">${prod.estoque} un.</span></td>
         <td class="p-3 flex gap-2">
           <button class="bg-blue-500 text-white px-3 py-1 font-bold border-2 border-blue-700 shadow-[2px_2px_0_#1e3a8a] text-sm hover:bg-blue-600" onclick="prepararEdicao(${prod.id})">Editar</button>
           <button class="bg-red-600 text-white px-3 py-1 font-bold border-2 border-red-800 shadow-[2px_2px_0_#7f1d1d] text-sm hover:bg-red-700" onclick="deletarProduto(${prod.id})">Excluir</button>
@@ -416,20 +466,14 @@ function filtrarLista(tipo, btn) {
 }
 
 // ==========================================
-// SALVAR / EDITAR / DELETAR / APAGAR TUDO
+// SALVAR / EDITAR / DELETAR
 // ==========================================
 async function salvarProduto(event) {
   event.preventDefault();
-
-  if (!NICK_VENDEDOR) {
-    alert('Sessão expirada. Faça login de novo.');
-    window.location.href = 'index.html';
-    return;
-  }
+  if (!NICK_VENDEDOR) { alert('Sessão expirada.'); mostrarModalLogin(); return; }
   
   const btn = document.getElementById('btnSalvar');
-  btn.disabled = true;
-  btn.textContent = 'Salvando...';
+  btn.disabled = true; btn.textContent = 'Salvando...';
 
   const tipo = document.getElementById('prodTipo').value;
   const nome = document.getElementById('prodNome').value.trim();
@@ -442,88 +486,57 @@ async function salvarProduto(event) {
   let error;
 
   if (editandoId) {
-    const res = await supabaseClient.from('produtos').update(dados).eq('id', editandoId);
-    error = res.error;
+    const res = await supabaseClient.from('produtos').update(dados).eq('id', editandoId); error = res.error;
   } else {
-    const res = await supabaseClient.from('produtos').insert([dados]);
-    error = res.error;
+    const res = await supabaseClient.from('produtos').insert([dados]); error = res.error;
   }
 
-  btn.disabled = false;
-  btn.textContent = editandoId ? 'Atualizar Produto' : 'Salvar Produto';
+  btn.disabled = false; btn.textContent = editandoId ? 'Atualizar Produto' : 'Salvar Produto';
 
-  if (error) {
-    alert("Erro ao salvar: " + error.message);
-  } else {
-    alert(editandoId ? "Produto atualizado!" : "Produto adicionado!");
-    limparFormulario();
-    carregarProdutos();
-  }
+  if (error) { alert("Erro ao salvar: " + error.message); } 
+  else { alert(editandoId ? "Produto atualizado!" : "Produto adicionado!"); limparFormulario(); carregarProdutos(); }
 }
 
 function prepararEdicao(id) {
   const prod = produtosCache.find(p => p.id === id);
   if (!prod) return;
-
   document.getElementById('prodTipo').value = prod.tipo;
   document.getElementById('prodNome').value = prod.nome;
   document.getElementById('prodPreco').value = prod.preco;
   document.getElementById('prodKk').value = prod.kk || '';
   document.getElementById('prodEstoque').value = prod.estoque;
   document.getElementById('prodImagem').value = prod.imagem;
-  
   atualizarPreview(prod.imagem);
-
   editandoId = id;
   const btn = document.getElementById('btnSalvar');
   btn.textContent = 'Atualizar Produto';
   btn.classList.remove('btn-success');
   btn.classList.add('bg-blue-500', 'border-blue-700', 'shadow-[4px_4px_0_#1e3a8a]');
-  
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function deletarProduto(id) {
   if (!confirm("Tem certeza que deseja excluir este produto?")) return;
   const { error } = await supabaseClient.from('produtos').delete().eq('id', id);
-  if (error) alert("Erro ao excluir: " + error.message);
-  else carregarProdutos();
+  if (error) alert("Erro ao excluir: " + error.message); else carregarProdutos();
 }
 
 async function apagarTudo() {
   if (!confirm("⚠️ CUIDADO!\n\nIsso vai apagar TODOS os produtos do banco de dados. Tem certeza absoluta?")) return;
-  
-  const btn = event.target;
-  btn.disabled = true;
-  btn.textContent = 'Apagando...';
-
+  const btn = event.target; btn.disabled = true; btn.textContent = 'Apagando...';
   const { error } = await supabaseClient.from('produtos').delete().neq('id', 0);
-  
-  btn.disabled = false;
-  btn.textContent = '🗑️ Apagar Tudo';
-  
-  if (error) {
-    alert("Erro ao apagar tudo: " + error.message);
-  } else {
-    alert("✅ Todos os produtos foram apagados!");
-    carregarProdutos();
-  }
+  btn.disabled = false; btn.textContent = '🗑️ Apagar Tudo';
+  if (error) alert("Erro ao apagar tudo: " + error.message);
+  else { alert("✅ Todos os produtos foram apagados!"); carregarProdutos(); }
 }
 
 function limparFormulario() {
   document.getElementById('formProduto').reset();
-  editandoId = null;
-  atualizarPreview('');
-  
+  editandoId = null; atualizarPreview('');
   const btn = document.getElementById('btnSalvar');
   btn.textContent = 'Salvar Produto';
   btn.classList.add('btn-success');
   btn.classList.remove('bg-blue-500', 'border-blue-700', 'shadow-[4px_4px_0_#1e3a8a]');
-}
-
-function sairAdmin() {
-  sessionStorage.removeItem('baiano_admin_logado');
-  window.location.href = 'index.html';
 }
 
 // ==========================================
@@ -532,49 +545,27 @@ function sairAdmin() {
 async function obterSpriteTm(nomeGolpe) {
   const key = nomeGolpe.toLowerCase().trim();
   if (spriteCache[key] !== undefined) return spriteCache[key];
-
   try {
     const res = await fetch(`https://pokeapi.co/api/v2/move/${key}`);
-    if (!res.ok) {
-      spriteCache[key] = null;
-      return null;
-    }
+    if (!res.ok) { spriteCache[key] = null; return null; }
     const data = await res.json();
     const tipo = data.type.name;
     const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-${tipo}.png`;
-    spriteCache[key] = url;
-    return url;
-  } catch (_) {
-    spriteCache[key] = null;
-    return null;
-  }
+    spriteCache[key] = url; return url;
+  } catch (_) { spriteCache[key] = null; return null; }
 }
 
 function parseTmsComEstoque(raw, estoquePadrao = 1) {
-  const seen = new Set();
-  const itens = [];
-
+  const seen = new Set(); const itens = [];
   raw.split('\n').forEach(linha => {
-    let txt = linha.trim();
-    if (!txt) return;
-
+    let txt = linha.trim(); if (!txt) return;
     txt = txt.replace(/^TM\s*\d+\s*[-:.\s]+/i, '').trim();
-
     let estoque = estoquePadrao;
     const m = txt.match(/\s*[xX]\s*(\d+)\s*$/);
-    if (m) {
-      estoque = parseInt(m[1], 10);
-      txt = txt.replace(m[0], '').trim();
-    }
-
-    txt = txt.replace(/\s+/g, '-').toLowerCase();
-    if (!txt) return;
-
-    if (seen.has(txt)) return;
-    seen.add(txt);
-    itens.push({ nome: txt, estoque });
+    if (m) { estoque = parseInt(m[1], 10); txt = txt.replace(m[0], '').trim(); }
+    txt = txt.replace(/\s+/g, '-').toLowerCase(); if (!txt) return;
+    if (seen.has(txt)) return; seen.add(txt); itens.push({ nome: txt, estoque });
   });
-
   return itens;
 }
 
@@ -602,15 +593,9 @@ function chunk(arr, size) {
 }
 
 async function salvarLoteTms() {
-  if (!NICK_VENDEDOR) {
-    alert('Sessão expirada. Faça login de novo.');
-    window.location.href = 'index.html';
-    return;
-  }
-
+  if (!NICK_VENDEDOR) { alert('Sessão expirada.'); mostrarModalLogin(); return; }
   const btn = document.getElementById('btnSalvarLoteTms');
   const feedback = document.getElementById('tmsLoteFeedback');
-
   const raw = document.getElementById('tmsLoteInput').value;
   const kk = document.getElementById('tmsLoteKk').value.trim();
   const estoquePadrao = parseInt(document.getElementById('tmsLoteEstoque').value, 10) || 0;
@@ -619,89 +604,40 @@ async function salvarLoteTms() {
   const overwrite = document.getElementById('tmsLoteOverwrite').checked;
 
   const itens = parseTmsComEstoque(raw, estoquePadrao);
-  if (itens.length === 0) {
-    feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Cole ao menos uma TM na lista.</p>`;
-    return;
-  }
-  if (!kk) {
-    feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Informe o preço em silver (ex: 1kk).</p>`;
-    return;
-  }
+  if (itens.length === 0) { feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Cole ao menos uma TM na lista.</p>`; return; }
+  if (!kk) { feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Informe o preço em silver (ex: 1kk).</p>`; return; }
 
-  btn.disabled = true;
-  btn.textContent = 'Salvando...';
+  btn.disabled = true; btn.textContent = 'Salvando...';
   feedback.innerHTML = `<p class="text-[#536251]">Processando ${itens.length} TM(s)…</p>`;
   setProgresso(0, itens.length);
 
-  const { data: existentes, error: errFetch } = await supabaseClient
-    .from('produtos')
-    .select('id, nome, kk, preco, estoque, imagem, vendedor')
-    .eq('tipo', 'tm');
+  const { data: existentes, error: errFetch } = await supabaseClient.from('produtos').select('id, nome, kk, preco, estoque, imagem, vendedor').eq('tipo', 'tm');
+  if (errFetch) { btn.disabled = false; btn.textContent = 'Cadastrar Todas'; feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Erro: ${errFetch.message}</p>`; return; }
 
-  if (errFetch) {
-    btn.disabled = false;
-    btn.textContent = 'Cadastrar Todas';
-    feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Erro ao consultar TMs: ${errFetch.message}</p>`;
-    return;
-  }
-
-  const mapaExist = new Map();
-  (existentes || []).forEach(p => mapaExist.set(p.nome.toLowerCase(), p));
-
-  const paraInserir = [];
-  const paraAtualizar = [];
-  let processados = 0;
+  const mapaExist = new Map(); (existentes || []).forEach(p => mapaExist.set(p.nome.toLowerCase(), p));
+  const paraInserir = []; const paraAtualizar = []; let processados = 0;
 
   const BATCH_SPRITE = 10;
   for (const bloco of chunk(itens, BATCH_SPRITE)) {
-    const resultados = await Promise.all(bloco.map(async (item) => {
-      const img = await obterSpriteTm(item.nome);
-      return { ...item, img };
-    }));
-
+    const resultados = await Promise.all(bloco.map(async (item) => { const img = await obterSpriteTm(item.nome); return { ...item, img }; }));
     for (const { nome, estoque, img } of resultados) {
       const key = nome.toLowerCase();
-
       if (mapaExist.has(key)) {
         if (overwrite) {
           const atual = mapaExist.get(key);
-          paraAtualizar.push({
-            id: atual.id,
-            dados: {
-              kk: kk,
-              preco: preco,
-              estoque: estoque,
-              imagem: img || atual.imagem || '',
-              vendedor: NICK_VENDEDOR
-            }
-          });
+          paraAtualizar.push({ id: atual.id, dados: { kk: kk, preco: preco, estoque: estoque, imagem: img || atual.imagem || '', vendedor: NICK_VENDEDOR } });
         }
       } else {
-        paraInserir.push({
-          tipo: 'tm',
-          nome: nome,
-          preco: preco,
-          kk: kk,
-          estoque: estoque,
-          imagem: img || '',
-          vendedor: NICK_VENDEDOR
-        });
+        paraInserir.push({ tipo: 'tm', nome: nome, preco: preco, kk: kk, estoque: estoque, imagem: img || '', vendedor: NICK_VENDEDOR });
       }
-      processados++;
-      setProgresso(processados, itens.length);
+      processados++; setProgresso(processados, itens.length);
     }
   }
 
   let inseridos = 0;
   for (const bloco of chunk(paraInserir, 100)) {
     const { data, error } = await supabaseClient.from('produtos').insert(bloco).select('id');
-    if (error) {
-      btn.disabled = false;
-      btn.textContent = 'Cadastrar Todas';
-      feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Erro: ${error.message}</p>`;
-      carregarProdutos();
-      return;
-    }
+    if (error) { btn.disabled = false; btn.textContent = 'Cadastrar Todas'; feedback.innerHTML = `<p class="text-[#d8213a] font-bold">Erro: ${error.message}</p>`; carregarProdutos(); return; }
     inseridos += data.length;
   }
 
@@ -712,24 +648,18 @@ async function salvarLoteTms() {
   }
 
   const ignorados = itens.length - inseridos - atualizados;
-  const comSprite = paraInserir.filter(p => p.imagem).length
-                  + paraAtualizar.filter(a => a.dados.imagem).length;
+  const comSprite = paraInserir.filter(p => p.imagem).length + paraAtualizar.filter(a => a.dados.imagem).length;
 
-  btn.disabled = false;
-  btn.textContent = 'Cadastrar Todas';
+  btn.disabled = false; btn.textContent = 'Cadastrar Todas';
   feedback.innerHTML = `
     <div class="bg-[#cbd8b4] border-2 border-[#83917b] p-3">
       <p class="text-green-700 font-bold">✓ ${inseridos} TM(s) cadastrada(s)</p>
       <p class="text-blue-700 font-bold">↻ ${atualizados} TM(s) atualizada(s)</p>
       <p class="text-[#536251]">· ${ignorados} ignorada(s)</p>
-      <p class="text-[#536251]">🖼️ ${comSprite} sprite(s) puxada(s) da PokéAPI</p>
+      <p class="text-[#536251]">🖼️ ${comSprite} sprite(s) puxada(s)</p>
       <p class="text-[#536251]">🧢 Vendedor: <b>${NICK_VENDEDOR}</b></p>
-    </div>
-  `;
-
-  document.getElementById('tmsLoteInput').value = '';
-  atualizarContadorTms();
-  carregarProdutos();
+    </div>`;
+  document.getElementById('tmsLoteInput').value = ''; atualizarContadorTms(); carregarProdutos();
 }
 
 function limparLoteTms() {
@@ -750,8 +680,9 @@ function limparLoteTms() {
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
   const ok = await protegerPainel();
-  if (!ok) return;
+  if (!ok) return; // Se não tiver logado, o modal abre e para aqui
 
+  // 🔧 Correção: Só carrega a API e os produtos se o painel estiver liberado
   carregarTodosGolpes();
   carregarProdutos();
 });
