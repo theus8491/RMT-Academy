@@ -85,7 +85,6 @@ tailwind.config = { theme: { extend: { colors: {
             <label class="block text-lg font-bold text-[#26392f] mb-1">Nome do Golpe</label>
             <input type="text" id="tmNome" class="form-input" placeholder="Ex: flamethrower" required list="lista-golpes" autocomplete="off">
             <datalist id="lista-golpes"></datalist>
-            <p class="text-sm text-[#536251] mt-1">Digite pelo menos 2 letras para ver sugestões.</p>
           </div>
           <div>
             <label class="block text-lg font-bold text-[#26392f] mb-1">Preço R$</label>
@@ -153,7 +152,6 @@ tailwind.config = { theme: { extend: { colors: {
             <label class="block text-lg font-bold text-[#26392f] mb-1">Nome do Pokémon</label>
             <input type="text" id="pokeNome" class="form-input" placeholder="Ex: Charizard" required list="lista-pokemons" autocomplete="off">
             <datalist id="lista-pokemons"></datalist>
-            <p class="text-sm text-[#536251] mt-1">Digite para buscar na PokéAPI.</p>
           </div>
           <div>
             <label class="block text-lg font-bold text-[#26392f] mb-1">Tipos (Selecione até 2)</label>
@@ -190,7 +188,6 @@ tailwind.config = { theme: { extend: { colors: {
           <div class="md:col-span-2">
             <label class="block text-lg font-bold text-[#26392f] mb-1">Upload da Foto (Print com Status)</label>
             <input type="file" id="pokeFile" accept="image/*" class="form-input py-2" required onchange="previewImagemUpload(event)">
-            <p class="text-sm text-[#536251] mt-1">Selecione a imagem da galeria. Ela será convertida e salva.</p>
           </div>
           
           <div class="md:col-span-2 flex items-center gap-4 bg-[#cbd8b4] p-3 border-2 border-[#83917b]">
@@ -305,15 +302,15 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let produtosCache = [];
 let filtroAtual = 'todos';
 let listaGolpesOriginal = []; 
+let listaPokemonsOriginal = []; 
 const spriteCache = {};
 let NICK_VENDEDOR = '';
 
-// Lista completa dos tipos e naturezas
 const TODOS_OS_TIPOS = ['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
 const TODAS_AS_NATUREZAS = ['Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax','Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash','Calm','Gentle','Sassy','Careful','Quirky'];
 
 // ==========================================
-// INICIALIZAÇÃO DE LISTAS (TIPOS, NATUREZAS, IV)
+// INICIALIZAÇÃO DE LISTAS
 // ==========================================
 function preencherListas() {
   const selT1 = document.getElementById('pokeTipo1');
@@ -321,25 +318,20 @@ function preencherListas() {
   const selNat = document.getElementById('pokeNatureza');
   const selIv = document.getElementById('pokeIv');
 
-  // Tipos
   TODOS_OS_TIPOS.forEach(t => {
     selT1.innerHTML += `<option value="${t}">${t.toUpperCase()}</option>`;
     selT2.innerHTML += `<option value="${t}">${t.toUpperCase()}</option>`;
   });
-
-  // Naturezas
   TODAS_AS_NATUREZAS.forEach(n => {
     selNat.innerHTML += `<option value="${n}">${n}</option>`;
   });
-
-  // IVs de 1 a 186
   for(let i=1; i<=186; i++) {
     selIv.innerHTML += `<option value="${i}">${i}</option>`;
   }
 }
 
 // ==========================================
-// LÓGICA DE LOGIN
+// LÓGICA DE LOGIN BLINDADA
 // ==========================================
 function mostrarModalLogin() {
   var modal = document.getElementById('modalLogin');
@@ -386,21 +378,24 @@ async function protegerPainel() {
   const nick = sessionStorage.getItem('baiano_admin_logado');
   if (!nick) { mostrarModalLogin(); return false; }
 
-  const { data, error } = await supabaseClient.from('admins').select('*').eq('nome', nick).single();
-  if (error || !data) {
-    sessionStorage.removeItem('baiano_admin_logado');
-    mostrarModalLogin();
+  try {
+    const { data, error } = await supabaseClient.from('admins').select('*').eq('nome', nick).single();
+    if (error || !data) {
+      sessionStorage.removeItem('baiano_admin_logado');
+      mostrarModalLogin();
+      return false;
+    }
+
+    NICK_VENDEDOR = data.nome;
+    document.getElementById('vendedorLogado').textContent = '🧢 ' + NICK_VENDEDOR;
+    
+    if (data.whatsapp) {
+      document.getElementById('whatsappVendedor').value = data.whatsapp;
+    }
+    return true;
+  } catch (e) {
     return false;
   }
-
-  NICK_VENDEDOR = data.nome;
-  document.getElementById('vendedorLogado').textContent = '🧢 ' + NICK_VENDEDOR;
-  
-  if (data.whatsapp) {
-    document.getElementById('whatsappVendedor').value = data.whatsapp;
-  }
-
-  return true;
 }
 
 function sairAdmin() {
@@ -471,7 +466,7 @@ function previewImagemUpload(event) {
 }
 
 // ==========================================
-// SALVAR PRODUTOS (TM, SILVER, POKÉMON)
+// SALVAR PRODUTOS
 // ==========================================
 async function salvarTM(event) {
   event.preventDefault();
@@ -544,7 +539,6 @@ async function salvarPokemon(event) {
   
   if (!file) { alert("Por favor, selecione uma foto do Pokémon."); btn.disabled = false; btn.textContent = 'Salvar Pokémon'; return; }
 
-  // Converte a imagem para Base64 para salvar no banco
   const reader = new FileReader();
   reader.onload = async function(e) {
     const imagemBase64 = e.target.result;
@@ -558,8 +552,8 @@ async function salvarPokemon(event) {
       nome, 
       preco, 
       kk: kk || null, 
-      estoque: 1, // Estoque fixo em 1
-      imagem: imagemBase64, // Salva a imagem gigante
+      estoque: 1,
+      imagem: imagemBase64,
       tipo_pokemon: tipos,
       stats: statsStr.trim(),
       vendedor: NICK_VENDEDOR 
@@ -583,7 +577,7 @@ async function salvarPokemon(event) {
 }
 
 // ==========================================
-// CARREGAR E RENDERIZAR TABELA (COM PESQUISA)
+// CARREGAR E RENDERIZAR TABELA
 // ==========================================
 async function carregarProdutos() {
   const { data, error } = await supabaseClient.from('produtos').select('*').order('id', { ascending: false });
@@ -734,38 +728,104 @@ async function salvarLoteTms() {
 }
 
 // ==========================================
-// LOGS
+// LOGS E APROVAÇÃO DE VENDA (CORRIGIDO)
 // ==========================================
 function abrirModalLogs() { document.getElementById('modalLogs').style.display = 'flex'; carregarLogs(); }
 function fecharModalLogs() { document.getElementById('modalLogs').style.display = 'none'; }
+
 async function carregarLogs() {
   const container = document.getElementById('logsLista');
   container.innerHTML = '<p class="text-center text-xl text-[#536251] p-4">Buscando logs...</p>';
   const { data, error } = await supabaseClient.from('logs_pedidos').select('*').order('id', { ascending: false }).limit(50);
+  
   if (error || !data) { container.innerHTML = '<p class="text-center text-red-600 p-4">Erro ao carregar logs.</p>'; return; }
   if (data.length === 0) { container.innerHTML = '<p class="text-center text-xl text-[#536251] p-4">Nenhum pedido registrado ainda.</p>'; return; }
 
   container.innerHTML = '';
   data.forEach(log => {
-    const dataFormatada = new Date(log.created_at).toLocaleString('pt-BR');
+    // Correção de data e hora
+    const dataObj = new Date(log.created_at);
+    const dataFormatada = dataObj.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+    // Verifica se está APROVADO (se for null ou vazio, considera como PENDENTE)
+    const isAprovado = (log.status === 'aprovado');
+
+    let statusBadge = isAprovado 
+      ? '<span class="bg-green-600 text-white px-2 py-1 text-sm font-bold">✓ APROVADO</span>' 
+      : '<span class="bg-yellow-500 text-[#671324] px-2 py-1 text-sm font-bold">⏳ PENDENTE</span>';
+
+    // Se NÃO estiver aprovado, mostra os botões
+    let botoesAcao = '';
+    if (!isAprovado) {
+      botoesAcao = `
+        <div class="flex flex-wrap gap-2 mt-3 justify-end border-t border-[#cbd8b4] pt-2">
+          <button class="bg-green-600 hover:bg-green-700 text-white font-bold px-3 py-1 border-2 border-green-800 shadow-[2px_2px_0_#14532d] text-sm" onclick="aprovarPedido(${log.id})">✓ Aprovar e Abater Estoque</button>
+          <button class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1 border-2 border-red-800 shadow-[2px_2px_0_#7f1d1d] text-sm" onclick="recusarPedido(${log.id})">❌ Recusar / Excluir</button>
+        </div>
+      `;
+    }
+
     container.innerHTML += `
       <div class="bg-[#f7f8e9] border-2 border-[#687b61] p-3 mb-3">
-        <div class="flex justify-between items-center border-b border-[#cbd8b4] pb-1 mb-2">
+        <div class="flex flex-wrap justify-between items-center border-b border-[#cbd8b4] pb-1 mb-2 gap-2">
           <span class="font-bold text-[#26392f]">👤 ${log.nick_cliente}</span>
-          <span class="text-sm text-[#536251]">${dataFormatada}</span>
+          <div class="flex gap-2 items-center">
+            ${statusBadge}
+            <span class="text-sm text-[#536251]">${dataFormatada}</span>
+          </div>
         </div>
         <p class="text-sm text-[#26392f] whitespace-pre-wrap mb-2">${log.mensagem_whatsapp}</p>
-        <p class="text-right font-bold text-green-700">Total: R$ ${log.total} | Pagamento: ${log.pagamento}</p>
+        <p class="text-right font-bold text-green-700">Total: R$ ${log.total} | Pgto: ${log.pagamento}</p>
+        ${botoesAcao}
       </div>
     `;
   });
+}
+
+async function aprovarPedido(logId) {
+  if (!confirm("Aprovar esta venda e descontar o estoque?")) return;
+
+  // 1. Pega os dados do pedido no banco
+  const { data: log, error: errLog } = await supabaseClient.from('logs_pedidos').select('*').eq('id', logId).single();
+  if (errLog || !log) return alert("Erro ao buscar pedido.");
+
+  // 2. Desconta o estoque produto por produto
+  for (const item of log.itens) {
+    let prodId = item.id;
+    
+    // Se for pokémon, o ID no carrinho começa com "poke-"
+    if (typeof prodId === 'string' && prodId.startsWith('poke-')) {
+       prodId = prodId.replace('poke-', '');
+    }
+
+    const { data: prod } = await supabaseClient.from('produtos').select('estoque').eq('id', prodId).single();
+    if (prod) {
+      const novoEstoque = Math.max(0, Number(prod.estoque) - Number(item.qtd));
+      await supabaseClient.from('produtos').update({ estoque: novoEstoque }).eq('id', prodId);
+    }
+  }
+
+  // 3. Atualiza o status no banco para "aprovado"
+  await supabaseClient.from('logs_pedidos').update({ status: 'aprovado' }).eq('id', logId);
+
+  alert("✅ Venda aprovada e estoque atualizado!");
+  carregarLogs(); // Recarrega a lista
+  carregarProdutos(); // Atualiza a tabela
+}
+
+async function recusarPedido(logId) {
+  if (!confirm("Tem certeza que deseja RECUSAR/EXCLUIR este pedido?\nO estoque não será alterado.")) return;
+  
+  await supabaseClient.from('logs_pedidos').delete().eq('id', logId);
+  alert("Pedido excluído.");
+  carregarLogs();
 }
 
 // ==========================================
 // INICIALIZAÇÃO
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
-  preencherListas(); // Preenche os Selects de Tipos, Naturezas e IV
+  preencherListas();
   const ok = await protegerPainel();
   if (!ok) return; 
   carregarTodosGolpes();

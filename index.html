@@ -89,10 +89,7 @@ tailwind.config = { theme: { extend: { colors: {
 .produto { border: 4px solid #304438; background: #edf2d8; padding: 12px; box-shadow: 4px 4px 0 #83917b; text-align: center; display: flex; flex-direction: column; gap: 6px; transition: transform 0.15s, box-shadow 0.15s; }
 .produto:hover { transform: translateY(-4px); box-shadow: 6px 6px 0 #83917b; }
 
-/* Estilo padrão da imagem (TMs e Silver) */
 .produto img.sprites { width: 96px; height: 96px; image-rendering: pixelated; margin: 0 auto; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
-
-/* Estilo EXCLUSIVO da foto do Pokémon subida pelo vendedor */
 .produto .foto-pokemon { width: 100%; height: 180px; object-fit: contain; margin: 0 auto; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); cursor: zoom-in; background: rgba(0,0,0,0.05); border-radius: 4px; }
 .produto .foto-pokemon:hover { background: rgba(0,0,0,0.1); }
 
@@ -118,33 +115,11 @@ tailwind.config = { theme: { extend: { colors: {
   box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
   border-radius: 2px;
 }
-.vendedor-card img {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  filter: none;
-}
-.vendedor-card .vendedor-texto {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1;
-}
-.vendedor-card .vendedor-label {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 6px;
-  color: #85d87c;
-  letter-spacing: 1px;
-  margin-bottom: 2px;
-}
-.vendedor-card .vendedor-nome {
-  font-family: 'VT323', monospace;
-  font-size: 18px;
-  color: #fff0c2;
-  text-transform: uppercase;
-}
+.vendedor-card img { width: 16px; height: 16px; margin: 0; filter: none; }
+.vendedor-card .vendedor-texto { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.vendedor-card .vendedor-label { font-family: 'Press Start 2P', monospace; font-size: 6px; color: #85d87c; letter-spacing: 1px; margin-bottom: 2px; }
+.vendedor-card .vendedor-nome { font-family: 'VT323', monospace; font-size: 18px; color: #fff0c2; text-transform: uppercase; }
 
-/* MODAL DE ZOOM NA IMAGEM DO POKÉMON */
 .img-zoom-modal { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; background: rgba(10, 14, 23, 0.95); cursor: zoom-out; padding: 20px; }
 .img-zoom-modal.open { display: flex; }
 .img-zoom-modal img { max-width: 100%; max-height: 90vh; object-fit: contain; border: 4px solid #ffd35a; box-shadow: 0 0 30px rgba(255, 211, 90, 0.3); image-rendering: auto; }
@@ -159,13 +134,7 @@ tailwind.config = { theme: { extend: { colors: {
 .cart-total { padding: 10px; font-size: 22px; font-weight: bold; text-align: right; color: #b31c34; }
 .cart-actions { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 
-.btn-login-topo {
-  display: inline-flex; align-items: center; justify-content: center;
-  background-color: #a8172d; border: 2px solid #731123; color: #fff0c2;
-  font-family: 'VT323', monospace; font-size: 20px; font-weight: bold;
-  padding: 6px 14px; box-shadow: 3px 3px 0 #50101b; text-transform: uppercase;
-  transition: all 0.1s; cursor: pointer;
-}
+.btn-login-topo { display: inline-flex; align-items: center; justify-content: center; background-color: #a8172d; border: 2px solid #731123; color: #fff0c2; font-family: 'VT323', monospace; font-size: 20px; font-weight: bold; padding: 6px 14px; box-shadow: 3px 3px 0 #50101b; text-transform: uppercase; transition: all 0.1s; cursor: pointer; }
 .btn-login-topo:hover { background-color: #bd1c33; }
 .btn-login-topo:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #50101b; }
 
@@ -190,7 +159,6 @@ tailwind.config = { theme: { extend: { colors: {
 
 .stats-box { background-color: #cbd8b4; border: 2px solid #83917b; padding: 8px; margin-top: 4px; font-size: 14px; text-align: left; white-space: pre-wrap; color: #26392f; font-family: 'VT323', monospace; }
 
-/* BANNER INSTALAR APP */
 .install-banner { background: #ffd35a; border-bottom: 4px solid #671324; padding: 12px; text-align: center; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
 .install-btn { background: #d8213a; color: #fff0c2; border: 3px solid #671324; padding: 8px 16px; font-family: 'VT323', monospace; font-size: 20px; font-weight: bold; box-shadow: 3px 3px 0 #81152a; cursor: pointer; animation: pulse 2s infinite; }
 @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
@@ -199,13 +167,11 @@ tailwind.config = { theme: { extend: { colors: {
 
 <body>
 
-<!-- BANNER PWA -->
 <div class="install-banner" id="installBanner">
   <span style="font-size: 24px; font-weight: bold; color: #671324;">📱 Instale nosso App e compre mais rápido!</span>
   <button class="install-btn" onclick="abrirTutorialPwa()">📲 Instalar Agora</button>
 </div>
 
-<!-- MODAL DE ZOOM DA IMAGEM -->
 <div class="img-zoom-modal" id="imgZoomModal" onclick="fecharZoomImg()">
   <img id="imgZoomSrc" src="" alt="Zoom">
 </div>
@@ -284,7 +250,6 @@ tailwind.config = { theme: { extend: { colors: {
         </div>
       </div>
 
-      <!-- ABAS COM AS SPRITES OFICIAIS DA POKEAPI -->
       <div class="tabs">
         <button class="tab-btn active" data-tab="tm" onclick="trocarAba('tm')">
           <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-normal.png" style="width:28px; height:28px; image-rendering:pixelated; filter:none;" alt="TM"> TMs
@@ -625,7 +590,7 @@ function fecharModalCompra() {
 }
 
 // ==========================================
-// CONFIRMAR COMPRA
+// CONFIRMAR COMPRA (NOVO - APROVAÇÃO MANUAL E WHATSAPP VENDEDOR)
 // ==========================================
 async function confirmarCompra() {
   var nick = document.getElementById('nickCliente').value.trim();
@@ -637,7 +602,7 @@ async function confirmarCompra() {
     return textoItem;
   });
   var total = carrinho.reduce(function(s,i){ return s + i.qtd * i.preco; }, 0);
-  var texto = 'Olá Baiano! Quero comprar:\n\n' + linhas.join('\n') + '\n\n*Total: R$ ' + total + '*' +
+  var texto = 'Olá! Quero comprar:\n\n' + linhas.join('\n') + '\n\n*Total: R$ ' + total + '*' +
               '\n*Pagamento:* ' + metodoPagamentoSelecionado +
               '\n*Meu nick no jogo:* ' + nick;
 
@@ -647,62 +612,40 @@ async function confirmarCompra() {
       itens: carrinho,
       total: total,
       pagamento: metodoPagamentoSelecionado,
-      mensagem_whatsapp: texto
+      mensagem_whatsapp: texto,
+      status: 'pendente',
+      created_at: new Date().toISOString()
     });
-    if (logError) console.error("Erro ao salvar log do pedido:", logError);
-  } catch (e) { console.error("Falha inesperada ao salvar log:", e); }
+    if (logError) {
+      console.error("Erro ao salvar log do pedido:", logError);
+      alert("Erro ao salvar o pedido: " + logError.message);
+      return;
+    }
+  } catch (e) { 
+    console.error("Falha inesperada ao salvar log:", e); 
+  }
 
-  await descontarEstoque();
-  window.open('https://wa.me/5571984373174?text=' + encodeURIComponent(texto), '_blank');
+  // AQUI ELE NÃO DESCONTA MAIS O ESTOQUE. O ADMIN APROVA NO PAINEL.
+
+  let whatsappFinal = '5571984373174';
+  let vendedorNome = carrinho.length > 0 ? (carrinho[0].vendedor || 'Loja') : 'Loja';
+
+  if (vendedorNome && vendedorNome !== 'Loja') {
+    try {
+      const { data: adminData } = await supabaseClient.from('admins').select('whatsapp').eq('nome', vendedorNome).single();
+      if (adminData && adminData.whatsapp) {
+        whatsappFinal = adminData.whatsapp.replace(/\D/g, '');
+        texto = 'Olá ' + vendedorNome + '! ' + texto;
+      }
+    } catch (e) { console.error("Erro ao buscar whatsapp do vendedor", e); }
+  }
+
+  window.open('https://wa.me/' + whatsappFinal + '?text=' + encodeURIComponent(texto), '_blank');
+  
   fecharModalCompra();
   carrinho = [];
   atualizarCarrinho();
   await buscarProdutos();
-}
-
-// ==========================================
-// DESCONTO DE ESTOQUE
-// ==========================================
-async function descontarEstoque() {
-  for (var i = 0; i < carrinho.length; i++) {
-    var item = carrinho[i];
-    if (typeof item.id === 'string' && item.id.startsWith('poke-')) {
-      var poke = POKEMON_CUSTOM.find(function(p){ return 'poke-' + p.id === item.id; });
-      if (poke) await baixarEstoqueProduto(poke.db_id, item.qtd);
-    } else {
-      var tmAgrupada = TMS.find(function(t){ return t.id === item.id; });
-      if (tmAgrupada && tmAgrupada.ids && tmAgrupada.ids.length) {
-        await baixarEstoqueVariosIds(tmAgrupada.ids, item.qtd);
-      } else {
-        await baixarEstoqueProduto(item.id, item.qtd);
-      }
-    }
-  }
-}
-async function baixarEstoqueProduto(produtoId, qtd) {
-  try {
-    const { data, error } = await supabaseClient.from('produtos').select('estoque').eq('id', produtoId).single();
-    if (error || !data) { console.error("Erro ao buscar estoque", produtoId, error); return; }
-    var novoEstoque = Math.max(0, Number(data.estoque) - Number(qtd));
-    const { error: updError } = await supabaseClient.from('produtos').update({ estoque: novoEstoque }).eq('id', produtoId);
-    if (updError) console.error("Erro ao atualizar estoque:", updError);
-  } catch (e) { console.error("Falha ao descontar estoque:", e); }
-}
-async function baixarEstoqueVariosIds(ids, qtdTotal) {
-  var restante = Number(qtdTotal);
-  for (var i = 0; i < ids.length && restante > 0; i++) {
-    var idAtual = ids[i];
-    const { data, error } = await supabaseClient.from('produtos').select('estoque').eq('id', idAtual).single();
-    if (error || !data) continue;
-    var estoqueAtual = Number(data.estoque) || 0;
-    if (estoqueAtual <= 0) continue;
-    var baixar = Math.min(estoqueAtual, restante);
-    var novoEstoque = estoqueAtual - baixar;
-    const { error: updError } = await supabaseClient.from('produtos').update({ estoque: novoEstoque }).eq('id', idAtual);
-    if (updError) { console.error("Erro ao atualizar", idAtual, updError); continue; }
-    restante -= baixar;
-  }
-  if (restante > 0) console.warn("Não foi possível descontar todo o estoque. Faltou:", restante);
 }
 
 // ==========================================
@@ -723,7 +666,6 @@ const coresTipo = {
   steel: '#B7B7CE', fairy: '#D685AD'
 };
 
-// SPRITES DE TM DA POKEAPI POR TIPO
 const tmSpritePorTipo = {
   fire: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-fire.png',
   water: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-water.png',
@@ -788,9 +730,9 @@ async function buscarProdutos() {
         id: prod.id,
         nome: prod.nome, preco: prod.preco, kk: prod.kk,
         estoque: Number(prod.estoque) || 0,
-        imagem_url: prod.imagem, // Foto print do jogo
+        imagem_url: prod.imagem,
         stats: prod.stats,
-        tipos: prod.tipos_pokemon || '', // ex: "fire, flying"
+        tipos: prod.tipos_pokemon || '',
         vendedor: prod.vendedor || 'Loja'
       });
     }
@@ -929,9 +871,6 @@ function criarCardGenerico(prod, tipoIcone) {
   return div;
 }
 
-// ==========================================
-// NOVO CARD DE POKÉMON (COM FOTO E TIPOS MANUAIS)
-// ==========================================
 function criarCardPokemon(pokeCustom) {
   var nome = pokeCustom.nome;
   var preco = pokeCustom.preco;
