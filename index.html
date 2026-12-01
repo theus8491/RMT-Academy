@@ -10,7 +10,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <title>Baiano Store | TMs, Silver e Pokémon</title>
 
-<!-- CONFIGURAÇÃO DO PWA -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png">
 
@@ -82,31 +81,73 @@ tailwind.config = { theme: { extend: { colors: {
 .opt-btn.alt:hover { background: #c2d2a4; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; justify-content: center; }
-.tab-btn { border: 3px solid #8a1528; background: #bd1c33; color: #fff0c2; font-family: 'VT323', monospace; font-size: 20px; font-weight: bold; padding: 8px 16px; cursor: pointer; box-shadow: 3px 3px 0 #731123; }
+.tab-btn { border: 3px solid #8a1528; background: #bd1c33; color: #fff0c2; font-family: 'VT323', monospace; font-size: 20px; font-weight: bold; padding: 8px 16px; cursor: pointer; box-shadow: 3px 3px 0 #731123; display: flex; align-items: center; gap: 8px; transition: all 0.1s; }
 .tab-btn.active { background: #ffd35a; color: #671324; border-color: #671324; }
-.produto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.produto { border: 4px solid #304438; background: #edf2d8; padding: 12px; box-shadow: 4px 4px 0 #83917b; text-align: center; display: flex; flex-direction: column; gap: 6px; }
-.produto img { width: 96px; height: 96px; image-rendering: pixelated; margin: 0 auto; display: block; }
+.tab-btn.active img { filter: brightness(0.2); }
+
+.produto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.produto { border: 4px solid #304438; background: #edf2d8; padding: 12px; box-shadow: 4px 4px 0 #83917b; text-align: center; display: flex; flex-direction: column; gap: 6px; transition: transform 0.15s, box-shadow 0.15s; }
+.produto:hover { transform: translateY(-4px); box-shadow: 6px 6px 0 #83917b; }
+
+/* Estilo padrão da imagem (TMs e Silver) */
+.produto img.sprites { width: 96px; height: 96px; image-rendering: pixelated; margin: 0 auto; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+
+/* Estilo EXCLUSIVO da foto do Pokémon subida pelo vendedor */
+.produto .foto-pokemon { width: 100%; height: 180px; object-fit: contain; margin: 0 auto; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); cursor: zoom-in; background: rgba(0,0,0,0.05); border-radius: 4px; }
+.produto .foto-pokemon:hover { background: rgba(0,0,0,0.1); }
+
 .produto h3 { font-size: 22px; font-weight: bold; text-transform: capitalize; color: #26392f; margin: 0; }
 .produto .tipos { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
 .tipo { font-size: 12px; padding: 2px 8px; border: 2px solid #304438; text-transform: uppercase; font-family: 'Press Start 2P', monospace; color: #fff; }
 .produto .preco { font-size: 26px; font-weight: bold; color: #b31c34; }
 .produto .preco-kk { font-family: 'VT323', monospace; font-size: 20px; font-weight: bold; color: #168b68; display: block; margin-top: 2px; letter-spacing: 1px; }
-.produto .add-btn { border: 3px solid #671324; background: #d8213a; color: #fff; font-family: 'VT323', monospace; font-size: 18px; font-weight: bold; padding: 6px; cursor: pointer; box-shadow: 2px 2px 0 #81152a; transition: all 0.2s; }
+.produto .add-btn { border: 3px solid #671324; background: #d8213a; color: #fff; font-family: 'VT323', monospace; font-size: 18px; font-weight: bold; padding: 6px; cursor: pointer; box-shadow: 2px 2px 0 #81152a; transition: all 0.2s; margin-top: auto; }
 .produto .add-btn:active { transform: translate(1px,1px); box-shadow: none; }
 .produto .add-btn:disabled { background: #a8a878; border-color: #5b6958; cursor: not-allowed; opacity: 0.7; }
 
-.produto .vendedor-oferta {
-  font-family: 'VT323', monospace;
-  font-size: 15px;
-  color: #671324;
-  background: #ffd35a;
-  border: 2px solid #671324;
-  padding: 2px 6px;
-  display: inline-block;
-  margin: 0 auto;
-  letter-spacing: .5px;
+.vendedor-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #2b3a31;
+  border: 2px solid #101a18;
+  padding: 4px 10px;
+  margin: 4px auto 8px;
+  width: 90%;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  border-radius: 2px;
 }
+.vendedor-card img {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  filter: none;
+}
+.vendedor-card .vendedor-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+.vendedor-card .vendedor-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: #85d87c;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+.vendedor-card .vendedor-nome {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  color: #fff0c2;
+  text-transform: uppercase;
+}
+
+/* MODAL DE ZOOM NA IMAGEM DO POKÉMON */
+.img-zoom-modal { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; background: rgba(10, 14, 23, 0.95); cursor: zoom-out; padding: 20px; }
+.img-zoom-modal.open { display: flex; }
+.img-zoom-modal img { max-width: 100%; max-height: 90vh; object-fit: contain; border: 4px solid #ffd35a; box-shadow: 0 0 30px rgba(255, 211, 90, 0.3); image-rendering: auto; }
 
 .cart-bar { position: fixed; bottom: 16px; right: 16px; z-index: 900; border: 4px solid #671324; background: #ffd35a; color: #671324; font-family: 'VT323', monospace; font-size: 22px; font-weight: bold; padding: 10px 18px; cursor: pointer; box-shadow: 4px 4px 0 #81152a; }
 .cart-panel { position: fixed; bottom: 80px; right: 16px; z-index: 901; width: 340px; max-width: calc(100vw - 32px); border: 4px solid #304438; background: #edf2d8; box-shadow: 6px 6px 0 #83917b; display: none; flex-direction: column; }
@@ -162,6 +203,11 @@ tailwind.config = { theme: { extend: { colors: {
 <div class="install-banner" id="installBanner">
   <span style="font-size: 24px; font-weight: bold; color: #671324;">📱 Instale nosso App e compre mais rápido!</span>
   <button class="install-btn" onclick="abrirTutorialPwa()">📲 Instalar Agora</button>
+</div>
+
+<!-- MODAL DE ZOOM DA IMAGEM -->
+<div class="img-zoom-modal" id="imgZoomModal" onclick="fecharZoomImg()">
+  <img id="imgZoomSrc" src="" alt="Zoom">
 </div>
 
 <div class="pokedex-device">
@@ -238,11 +284,19 @@ tailwind.config = { theme: { extend: { colors: {
         </div>
       </div>
 
+      <!-- ABAS COM AS SPRITES OFICIAIS DA POKEAPI -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tm" onclick="trocarAba('tm')">⚡ TMs</button>
-        <button class="tab-btn" data-tab="silver" onclick="trocarAba('silver')">💰 Silver</button>
-        <button class="tab-btn" data-tab="pokemon" onclick="trocarAba('pokemon')">🎮 Pokémon</button>
+        <button class="tab-btn active" data-tab="tm" onclick="trocarAba('tm')">
+          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-normal.png" style="width:28px; height:28px; image-rendering:pixelated; filter:none;" alt="TM"> TMs
+        </button>
+        <button class="tab-btn" data-tab="silver" onclick="trocarAba('silver')">
+          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/nugget.png" style="width:28px; height:28px; image-rendering:pixelated; filter:none;" alt="Silver"> Silver
+        </button>
+        <button class="tab-btn" data-tab="pokemon" onclick="trocarAba('pokemon')">
+          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" style="width:28px; height:28px; image-rendering:pixelated; filter:none;" alt="Pokémon"> Pokémon
+        </button>
       </div>
+
       <div class="produto-grid" id="produtoGrid"></div>
       <p style="text-align:center; margin-top:16px; color:#5b6958; font-size:18px;" id="catalogoStatus">Carregando catálogo...</p>
     </div>
@@ -377,6 +431,17 @@ const SUPABASE_KEY = 'sb_publishable_7iBYHmIK02nPEgdAVSOK6A_c32QH0rK';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ==========================================
+// SISTEMA DE ZOOM DA IMAGEM
+// ==========================================
+function abrirZoomImg(src) {
+  document.getElementById('imgZoomSrc').src = src;
+  document.getElementById('imgZoomModal').classList.add('open');
+}
+function fecharZoomImg() {
+  document.getElementById('imgZoomModal').classList.remove('open');
+}
+
+// ==========================================
 // PWA (TUTORIAL)
 // ==========================================
 function abrirTutorialPwa() {
@@ -388,7 +453,6 @@ function fecharTutorialPwa() {
   document.getElementById('modalPwa').style.display = 'none';
 }
 
-// Registra o Service Worker em background
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
@@ -642,7 +706,7 @@ async function baixarEstoqueVariosIds(ids, qtdTotal) {
 }
 
 // ==========================================
-// CONFIG
+// CONFIG E CORES DE TODOS OS 18 TIPOS
 // ==========================================
 var POKEAPI = 'https://pokeapi.co/api/v2';
 var carrinho = [];
@@ -650,12 +714,35 @@ var abaAtual = 'tm';
 var TMS = [];
 var SILVER = [];
 var POKEMON_CUSTOM = [];
-var coresTipo = {
-  fire: '#f08030', water: '#6890f0', grass: '#78c850', electric: '#f8d030',
-  psychic: '#f85888', ice: '#98d8d8', dragon: '#7038f8', dark: '#705848',
-  fairy: '#ee99ac', normal: '#a8a878', poison: '#a040a0', ground: '#e0c068',
-  flying: '#a890f0', bug: '#a8b820', rock: '#b8a038', ghost: '#705898',
-  steel: '#b8b8d0', fighting: '#c03028'
+
+const coresTipo = {
+  normal: '#A8A77A', fire: '#EE8130', water: '#6390F0', electric: '#F7D02C',
+  grass: '#7AC74C', ice: '#96D9D6', fighting: '#C22E28', poison: '#A33EA1',
+  ground: '#E2BF65', flying: '#A98FF3', psychic: '#F95587', bug: '#A6B91A',
+  rock: '#B6A136', ghost: '#735797', dragon: '#6F35FC', dark: '#705746',
+  steel: '#B7B7CE', fairy: '#D685AD'
+};
+
+// SPRITES DE TM DA POKEAPI POR TIPO
+const tmSpritePorTipo = {
+  fire: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-fire.png',
+  water: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-water.png',
+  grass: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-grass.png',
+  electric: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-electric.png',
+  psychic: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-psychic.png',
+  ice: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-ice.png',
+  dragon: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-dragon.png',
+  dark: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-dark.png',
+  fairy: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-fairy.png',
+  normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-normal.png',
+  poison: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-poison.png',
+  ground: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-ground.png',
+  flying: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-flying.png',
+  bug: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-bug.png',
+  rock: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-rock.png',
+  ghost: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-ghost.png',
+  steel: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-steel.png',
+  fighting: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-fighting.png'
 };
 
 // ==========================================
@@ -679,6 +766,7 @@ async function buscarProdutos() {
         tmsAgrupadas[chave] = {
           id: prod.id, nome: prod.nome, preco: prod.preco, kk: prod.kk,
           estoque: Number(prod.estoque) || 0, imagem: prod.imagem,
+          tipo: prod.tipo_tm || 'normal',
           vendedor: prod.vendedor || 'Loja',
           ids: [prod.id]
         };
@@ -697,8 +785,12 @@ async function buscarProdutos() {
       });
     } else if (prod.tipo === 'pokemon') {
       POKEMON_CUSTOM.push({
-        id: Number(prod.imagem), nome: prod.nome, preco: prod.preco, kk: prod.kk,
-        estoque: Number(prod.estoque) || 0, db_id: prod.id, stats: prod.stats,
+        id: prod.id,
+        nome: prod.nome, preco: prod.preco, kk: prod.kk,
+        estoque: Number(prod.estoque) || 0,
+        imagem_url: prod.imagem, // Foto print do jogo
+        stats: prod.stats,
+        tipos: prod.tipos_pokemon || '', // ex: "fire, flying"
         vendedor: prod.vendedor || 'Loja'
       });
     }
@@ -728,27 +820,20 @@ function renderCatalogo() {
   } else if (abaAtual === 'silver') {
     if (SILVER.length === 0) { status.innerHTML = '<strong style="color:#d8213a;">Nenhum pacote de Silver cadastrado.</strong>'; return; }
     SILVER.forEach(function(s){
-      if (s.nome.toLowerCase().includes(termo)) { grid.appendChild(criarCardGenerico(s, '💰')); temResultado = true; }
+      if (s.nome.toLowerCase().includes(termo)) { grid.appendChild(criarCardGenerico(s, 'silver')); temResultado = true; }
     });
     if (temResultado) status.textContent = 'Silver entregue via trade.';
     else status.innerHTML = '<strong style="color:#d8213a;">Nenhum pacote encontrado com esse nome.</strong>';
   } else {
     if (POKEMON_CUSTOM.length === 0) { status.innerHTML = '<strong style="color:#d8213a;">Nenhum Pokémon cadastrado.</strong>'; return; }
-    var promises = [];
-    status.textContent = 'Carregando Pokémon da PokéAPI...';
     POKEMON_CUSTOM.forEach(function(poke) {
-      if (poke.nome.toLowerCase().includes(termo)) {
-        temResultado = true;
-        var p = fetch(POKEAPI + '/pokemon/' + poke.id).then(r => r.json())
-          .then(data => { grid.appendChild(criarCardPokemon(data, poke)); })
-          .catch(e => console.warn('Falha ao carregar Pokémon', poke.id));
-        promises.push(p);
+      if (poke.nome.toLowerCase().includes(termo)) { 
+        grid.appendChild(criarCardPokemon(poke)); 
+        temResultado = true; 
       }
     });
-    Promise.all(promises).then(function() {
-      if (temResultado) status.textContent = 'Pokémon puxados ao vivo da PokéAPI.';
-      else status.innerHTML = '<strong style="color:#d8213a;">Nenhum Pokémon encontrado com esse nome.</strong>';
-    });
+    if (temResultado) status.textContent = 'Pokémon prontos para entrega. Clique na foto para ver os status e IVs!';
+    else status.innerHTML = '<strong style="color:#d8213a;">Nenhum Pokémon encontrado com esse nome.</strong>';
   }
 }
 
@@ -758,18 +843,31 @@ function renderCatalogo() {
 function criarCardTM(tm) {
   var div = document.createElement('div');
   div.className = 'produto';
+  
   var img = document.createElement('img');
-  img.src = tm.imagem; img.alt = tm.nome; img.loading = 'lazy';
-  img.onerror = function(){ this.onerror = null; this.src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-normal.png'; };
+  var tipoTm = (tm.tipo || 'normal').toLowerCase();
+  img.src = tmSpritePorTipo[tipoTm] || tmSpritePorTipo.normal;
+  img.alt = tm.nome;
+  img.loading = 'lazy';
+  img.className = 'sprites';
+  img.onerror = function(){ this.onerror = null; this.src = tmSpritePorTipo.normal; };
   div.appendChild(img);
+  
   var h3 = document.createElement('h3'); h3.textContent = tm.nome; div.appendChild(h3);
+  
   var preco = document.createElement('div'); preco.className = 'preco';
   var textoKk = tm.kk ? '<span class="preco-kk">' + tm.kk + ' Silver</span>' : '';
   preco.innerHTML = 'R$ ' + tm.preco + textoKk; div.appendChild(preco);
 
   var vend = document.createElement('div');
-  vend.className = 'vendedor-oferta';
-  vend.textContent = '🧢 ' + (tm.vendedor || 'Loja');
+  vend.className = 'vendedor-card';
+  vend.innerHTML = `
+    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="Vendedor">
+    <div class="vendedor-texto">
+      <span class="vendedor-label">VENDEDOR</span>
+      <span class="vendedor-nome">${tm.vendedor || 'Loja'}</span>
+    </div>
+  `;
   div.appendChild(vend);
 
   var estoqueTag = document.createElement('div');
@@ -783,21 +881,34 @@ function criarCardTM(tm) {
     estoqueTag.innerHTML = '<span style="color:#d8213a;font-weight:bold;">✗ Esgotado</span>';
   }
   div.appendChild(estoqueTag);
+  
   var btn = document.createElement('button'); btn.className = 'add-btn';
   if (tm.estoque > 0) { btn.textContent = '+ Carrinho'; btn.onclick = function(){ addCarrinho(tm.id, tm.nome, tm.preco, tm.kk); }; }
   else { btn.textContent = 'Esgotado'; btn.disabled = true; }
   div.appendChild(btn);
+  
   return div;
 }
 
-function criarCardGenerico(prod, icone) {
+function criarCardGenerico(prod, tipoIcone) {
   var div = document.createElement('div'); div.className = 'produto';
   var textoKk = prod.kk ? '<span class="preco-kk">' + prod.kk + ' Silver</span>' : '';
-  div.innerHTML = '<div style="font-size:56px;">' + icone + '</div><h3>' + prod.nome + '</h3><div class="preco">R$ ' + prod.preco + textoKk + '</div>';
+  
+  var iconeHtml = tipoIcone === 'silver' 
+    ? '<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/silver-powder.png" alt="Silver" class="sprites">' 
+    : '<div style="font-size:56px; margin-bottom:8px;">' + tipoIcone + '</div>';
+  
+  div.innerHTML = iconeHtml + '<h3>' + prod.nome + '</h3><div class="preco">R$ ' + prod.preco + textoKk + '</div>';
 
   var vend = document.createElement('div');
-  vend.className = 'vendedor-oferta';
-  vend.textContent = '🧢 ' + (prod.vendedor || 'Loja');
+  vend.className = 'vendedor-card';
+  vend.innerHTML = `
+    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="Vendedor">
+    <div class="vendedor-texto">
+      <span class="vendedor-label">VENDEDOR</span>
+      <span class="vendedor-nome">${prod.vendedor || 'Loja'}</span>
+    </div>
+  `;
   div.appendChild(vend);
 
   var estoqueTag = document.createElement('div');
@@ -818,19 +929,45 @@ function criarCardGenerico(prod, icone) {
   return div;
 }
 
-function criarCardPokemon(data, pokeCustom) {
-  var sprite = (data.sprites.versions && data.sprites.versions['generation-v'] && data.sprites.versions['generation-v']['black-white'] && data.sprites.versions['generation-v']['black-white'].animated && data.sprites.versions['generation-v']['black-white'].animated.front_default) || data.sprites.front_default;
-  var nome = pokeCustom.nome || (data.name.charAt(0).toUpperCase() + data.name.slice(1));
+// ==========================================
+// NOVO CARD DE POKÉMON (COM FOTO E TIPOS MANUAIS)
+// ==========================================
+function criarCardPokemon(pokeCustom) {
+  var nome = pokeCustom.nome;
   var preco = pokeCustom.preco;
   var textoKk = pokeCustom.kk ? '<span class="preco-kk">' + pokeCustom.kk + ' Silver</span>' : '';
-  var tiposHtml = data.types.map(t => '<span class="tipo" style="background:' + (coresTipo[t.type.name] || '#888') + '">' + t.type.name + '</span>').join('');
+  
+  var arrayTipos = pokeCustom.tipos ? pokeCustom.tipos.split(',').map(t => t.trim().toLowerCase()) : [];
+  var tiposHtml = arrayTipos.map(t => {
+    var cor = coresTipo[t] || '#888';
+    return '<span class="tipo" style="background:' + cor + '; border-color:' + cor + '">' + t + '</span>';
+  }).join('');
+
+  if (!tiposHtml) {
+    tiposHtml = '<span class="tipo" style="background:#777; border-color:#777;">POKÉMON</span>';
+  }
+
   var statsHtml = pokeCustom.stats ? `<div class="stats-box">${pokeCustom.stats}</div>` : '';
+  var fotoUrl = pokeCustom.imagem_url || 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+
   var div = document.createElement('div'); div.className = 'produto';
-  div.innerHTML = '<img src="' + sprite + '" alt="' + nome + '" loading="lazy"><h3>' + nome + '</h3><div class="tipos">' + tiposHtml + '</div><div class="preco">R$ ' + preco + textoKk + '</div>' + statsHtml;
+  div.innerHTML = `
+    <img src="${fotoUrl}" alt="${nome}" loading="lazy" class="foto-pokemon" onclick="abrirZoomImg('${fotoUrl}')" title="Clique para ampliar">
+    <h3>${nome}</h3>
+    <div class="tipos">${tiposHtml}</div>
+    <div class="preco">R$ ${preco} ${textoKk}</div>
+    ${statsHtml}
+  `;
 
   var vend = document.createElement('div');
-  vend.className = 'vendedor-oferta';
-  vend.textContent = '🧢 ' + (pokeCustom.vendedor || 'Loja');
+  vend.className = 'vendedor-card';
+  vend.innerHTML = `
+    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="Vendedor">
+    <div class="vendedor-texto">
+      <span class="vendedor-label">VENDEDOR</span>
+      <span class="vendedor-nome">${pokeCustom.vendedor || 'Loja'}</span>
+    </div>
+  `;
   div.appendChild(vend);
 
   var estoqueTag = document.createElement('div');
@@ -844,9 +981,15 @@ function criarCardPokemon(data, pokeCustom) {
     estoqueTag.innerHTML = '<span style="color:#d8213a;font-weight:bold;">✗ Esgotado</span>';
   }
   div.appendChild(estoqueTag);
+  
   var btn = document.createElement('button'); btn.className = 'add-btn';
-  if (pokeCustom.estoque > 0) { btn.textContent = '+ Carrinho'; btn.onclick = function(){ addCarrinho('poke-' + data.id, nome, preco, pokeCustom.kk); }; }
-  else { btn.textContent = 'Esgotado'; btn.disabled = true; }
+  if (pokeCustom.estoque > 0) { 
+    btn.textContent = '+ Carrinho'; 
+    btn.onclick = function(){ addCarrinho('poke-' + pokeCustom.id, nome, preco, pokeCustom.kk); }; 
+  } else { 
+    btn.textContent = 'Esgotado'; 
+    btn.disabled = true; 
+  }
   div.appendChild(btn);
   return div;
 }
@@ -928,7 +1071,7 @@ function iniciarChat() {
 }
 function pokemonInfo() {
   addMsg('user', '🎮 Quero Pokémon');
-  addMsg('bot', 'Tenho uns monstrinhos top! 🐉 Confira o estoque na aba Pokémon do catálogo.');
+  addMsg('bot', 'Tenho uns monstrinhos top! 🐉 Confira o estoque na aba Pokémon do catálogo. Clique na foto para ver os status e IVs!');
   setOptions([
     { texto: '🛒 Ver no catálogo', acao: scrollCatalogo },
     { texto: '📱 Chamar no WhatsApp', acao: abrirModalCompra }
@@ -951,7 +1094,6 @@ document.addEventListener('DOMContentLoaded', async function(){
   buscarProdutos();
   setInterval(carregarEstatisticas, 5000);
 
-  // Esconde o banner de instalação se o app já estiver instalado (rodando em standalone)
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
     document.getElementById('installBanner').style.display = 'none';
   }
