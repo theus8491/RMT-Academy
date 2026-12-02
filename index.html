@@ -1023,6 +1023,55 @@ function trocarAba(aba) {
 }
 
 // ==========================================
+// ATUALIZAÇÃO AUTOMÁTICA DO ESTOQUE
+// ==========================================
+let atualizacaoCatalogoEmAndamento = false;
+let ultimaAtualizacaoCatalogo = 0;
+
+async function atualizarCatalogoSeguro() {
+  if (atualizacaoCatalogoEmAndamento) return;
+  atualizacaoCatalogoEmAndamento = true;
+  try {
+    await buscarProdutos();
+    ultimaAtualizacaoCatalogo = Date.now();
+  } finally {
+    atualizacaoCatalogoEmAndamento = false;
+  }
+}
+
+// Realtime: reflete a aprovação de venda assim que a tabela produtos mudar.
+// Requer Realtime habilitado para public.produtos no Supabase.
+try {
+  supabaseClient
+    .channel('index-produtos-estoque')
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'produtos'
+    }, function() {
+      atualizarCatalogoSeguro();
+    })
+    .subscribe();
+} catch (e) {
+  console.warn('Não foi possível iniciar atualização Realtime do catálogo:', e);
+}
+
+// Atualiza ao voltar para a página/aba.
+window.addEventListener('focus', function() {
+  if (Date.now() - ultimaAtualizacaoCatalogo > 3000) atualizarCatalogoSeguro();
+});
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden && Date.now() - ultimaAtualizacaoCatalogo > 3000) {
+    atualizarCatalogoSeguro();
+  }
+});
+
+// Fallback caso Realtime não esteja habilitado.
+setInterval(function() {
+  if (!document.hidden) atualizarCatalogoSeguro();
+}, 15000);
+
+// ==========================================
 // INIT
 // ==========================================
 document.addEventListener('DOMContentLoaded', async function(){

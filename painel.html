@@ -626,6 +626,8 @@ function renderizarTabela() {
         <td class="p-3 text-xl">${textoKk}</td>
         <td class="p-3 text-xl"><span class="${prod.estoque > 0 ? 'text-green-600' : 'text-red-600 font-bold'}">${prod.estoque} un.</span></td>
         <td class="p-3 flex gap-2">
+          <button class="bg-yellow-500 text-[#671324] px-3 py-1 font-bold border-2 border-yellow-700 shadow-[2px_2px_0_#7f1d1d] text-sm hover:bg-yellow-400" onclick="abaterEstoqueManual(${prod.id})">Abater estoque</button>
+          <button class="bg-blue-600 text-white px-3 py-1 font-bold border-2 border-blue-800 shadow-[2px_2px_0_#1e3a8a] text-sm hover:bg-blue-700" onclick="editarProduto(${prod.id})">Editar</button>
           <button class="bg-red-600 text-white px-3 py-1 font-bold border-2 border-red-800 shadow-[2px_2px_0_#7f1d1d] text-sm hover:bg-red-700" onclick="deletarProduto(${prod.id})">Excluir</button>
         </td>
       </tr>
@@ -640,10 +642,122 @@ function filtrarLista(tipo, btn) {
   renderizarTabela();
 }
 
+async function editarProduto(id) {
+  if (!NICK_VENDEDOR) {
+    alert('Sessão expirada. Entre novamente no painel.');
+    mostrarModalLogin();
+    return;
+  }
+
+  const produto = produtosCache.find(p => String(p.id) === String(id));
+  if (!produto) {
+    alert('Produto não encontrado na lista atual. Atualize a tabela e tente novamente.');
+    return;
+  }
+
+  const nome = prompt('Nome do produto:', produto.nome ?? '');
+  if (nome === null) return;
+  if (!nome.trim()) return alert('O nome não pode ficar vazio.');
+
+  const precoTexto = prompt('Preço (R$):', produto.preco ?? '0');
+  if (precoTexto === null) return;
+  const preco = Number(precoTexto.replace(',', '.'));
+  if (!Number.isFinite(preco) || preco < 0) return alert('Informe um preço válido.');
+
+  const kk = prompt('Preço em Silver (deixe vazio se não houver):', produto.kk ?? '');
+  if (kk === null) return;
+
+  const estoqueTexto = prompt('Estoque (número inteiro):', produto.estoque ?? '0');
+  if (estoqueTexto === null) return;
+  const estoque = Number(estoqueTexto);
+  if (!Number.isInteger(estoque) || estoque < 0) return alert('Informe um estoque inteiro igual ou maior que zero.');
+
+  if (!confirm(`Salvar alterações de ${produto.nome}?`)) return;
+
+  const { data, error } = await supabaseClient
+    .from('produtos')
+    .update({ nome: nome.trim(), preco, kk: kk.trim() || null, estoque })
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) {
+    alert('Não foi possível editar o produto: ' + error.message);
+    return;
+  }
+  if (!data) {
+    alert('Nenhum produto foi atualizado. O banco pode ter bloqueado a alteração.');
+    return;
+  }
+
+  alert('Produto atualizado.');
+  await carregarProdutos();
+}
+
 async function deletarProduto(id) {
   if (!confirm("Tem certeza que deseja excluir este produto?")) return;
   const { error } = await supabaseClient.from('produtos').delete().eq('id', id);
   if (error) alert("Erro ao excluir: " + error.message); else carregarProdutos();
+}
+
+async function abaterEstoqueManual(id) {
+  if (!NICK_VENDEDOR) {
+    alert('Sessão expirada. Entre novamente no painel.');
+    mostrarModalLogin();
+    return;
+  }
+
+  const produto = produtosCache.find(p => String(p.id) === String(id));
+  if (!produto) {
+    alert('Produto não encontrado na lista atual. Atualize a tabela e tente novamente.');
+    return;
+  }
+
+  const estoqueAtual = Number(produto.estoque) || 0;
+  if (estoqueAtual <= 0) {
+    alert('Este produto já está sem estoque.');
+    return;
+  }
+
+  const entrada = prompt(
+    `Produto: ${produto.nome}\nEstoque atual: ${estoqueAtual}\n\nQuantas unidades deseja abater?`,
+    '1'
+  );
+  if (entrada === null) return;
+
+  const quantidade = Number(entrada);
+  if (!Number.isInteger(quantidade) || quantidade < 1) {
+    alert('Digite uma quantidade inteira maior que zero.');
+    return;
+  }
+  if (quantidade > estoqueAtual) {
+    alert(`Quantidade maior que o estoque disponível (${estoqueAtual}).`);
+    return;
+  }
+
+  const novoEstoque = estoqueAtual - quantidade;
+  if (!confirm(`Confirmar abatimento manual de ${quantidade} unidade(s) de ${produto.nome}?\n\nEstoque: ${estoqueAtual} → ${novoEstoque}`)) return;
+
+  const { data, error } = await supabaseClient
+    .from('produtos')
+    .update({ estoque: novoEstoque })
+    .eq('id', id)
+    .eq('estoque', estoqueAtual)
+    .select('id, estoque')
+    .maybeSingle();
+
+  if (error) {
+    alert('Não foi possível atualizar o estoque: ' + error.message);
+    return;
+  }
+  if (!data) {
+    alert('O estoque mudou desde que a tabela foi carregada, ou o banco bloqueou a atualização. Atualize a lista e tente novamente.');
+    await carregarProdutos();
+    return;
+  }
+
+  alert(`Estoque atualizado: ${produto.nome} agora tem ${data.estoque} unidade(s).`);
+  await carregarProdutos();
 }
 
 async function apagarTudo() {
@@ -783,42 +897,122 @@ async function carregarLogs() {
 }
 
 async function aprovarPedido(logId) {
-  if (!confirm("Aprovar esta venda e descontar o estoque?")) return;
+  if (!confirm('Aprovar esta venda e descontar o estoque?')) return;
 
-  // 1. Pega os dados do pedido no banco
-  const { data: log, error: errLog } = await supabaseClient.from('logs_pedidos').select('*').eq('id', logId).single();
-  if (errLog || !log) return alert("Erro ao buscar pedido.");
+  const { data: log, error: erroLog } = await supabaseClient
+    .from('logs_pedidos')
+    .select('*')
+    .eq('id', logId)
+    .single();
 
-  // 2. Desconta o estoque produto por produto
+  if (erroLog || !log) {
+    alert('Não foi possível carregar o pedido: ' + (erroLog?.message || 'pedido não encontrado'));
+    return;
+  }
+
+  if (log.status === 'aprovado') {
+    alert('Este pedido já foi aprovado.');
+    await carregarLogs();
+    return;
+  }
+
+  if (!Array.isArray(log.itens) || log.itens.length === 0) {
+    alert('O pedido não contém itens válidos. Nenhum estoque foi alterado.');
+    return;
+  }
+
+  // Agrupa as quantidades pelo nome porque o catálogo pode somar várias
+  // linhas da mesma TM e o carrinho pode guardar só o ID de uma delas.
+  const itensPorNome = new Map();
   for (const item of log.itens) {
-    let prodId = item.id;
-    
-    // Se for pokémon, o ID no carrinho começa com "poke-"
-    if (typeof prodId === 'string' && prodId.startsWith('poke-')) {
-       prodId = prodId.replace('poke-', '');
+    const nome = String(item.nome || '').trim().toLowerCase();
+    const qtd = Number(item.qtd);
+    if (!nome || !Number.isInteger(qtd) || qtd < 1) {
+      alert('O pedido contém um item inválido. Nenhum estoque foi alterado.');
+      return;
+    }
+    itensPorNome.set(nome, (itensPorNome.get(nome) || 0) + qtd);
+  }
+
+  // Valida a disponibilidade de todos os itens antes de iniciar as atualizações.
+  const alteracoes = [];
+  for (const [nome, qtdNecessaria] of itensPorNome.entries()) {
+    const { data: produtos, error } = await supabaseClient
+      .from('produtos')
+      .select('id, nome, estoque')
+      .eq('tipo', 'tm')
+      .ilike('nome', nome);
+
+    if (error) {
+      alert('Erro ao conferir estoque de ' + nome + ': ' + error.message);
+      return;
     }
 
-    const { data: prod } = await supabaseClient.from('produtos').select('estoque').eq('id', prodId).single();
-    if (prod) {
-      const novoEstoque = Math.max(0, Number(prod.estoque) - Number(item.qtd));
-      await supabaseClient.from('produtos').update({ estoque: novoEstoque }).eq('id', prodId);
+    let restante = qtdNecessaria;
+    const linhas = (produtos || []).sort((a, b) => Number(b.estoque) - Number(a.estoque));
+    for (const prod of linhas) {
+      const disponivel = Math.max(0, Number(prod.estoque) || 0);
+      const abater = Math.min(restante, disponivel);
+      if (abater > 0) {
+        alteracoes.push({ id: prod.id, estoque: disponivel - abater });
+        restante -= abater;
+      }
+      if (restante === 0) break;
+    }
+
+    if (restante > 0) {
+      alert('Estoque insuficiente para ' + nome + '. Nenhuma alteração foi feita.');
+      return;
     }
   }
 
-  // 3. Atualiza o status no banco para "aprovado"
-  await supabaseClient.from('logs_pedidos').update({ status: 'aprovado' }).eq('id', logId);
+  // Aplica as mudanças e verifica cada erro retornado pelo Supabase.
+  for (const alteracao of alteracoes) {
+    const { error } = await supabaseClient
+      .from('produtos')
+      .update({ estoque: alteracao.estoque })
+      .eq('id', alteracao.id);
 
-  alert("✅ Venda aprovada e estoque atualizado!");
-  carregarLogs(); // Recarrega a lista
-  carregarProdutos(); // Atualiza a tabela
+    if (error) {
+      alert('Erro ao atualizar estoque: ' + error.message +
+            '\nConfira os produtos antes de tentar aprovar novamente.');
+      return;
+    }
+  }
+
+  const { error: erroAprovacao } = await supabaseClient
+    .from('logs_pedidos')
+    .update({ status: 'aprovado' })
+    .eq('id', logId)
+    .neq('status', 'aprovado');
+
+  if (erroAprovacao) {
+    alert('Estoque atualizado, mas não foi possível marcar o pedido como aprovado: ' +
+          erroAprovacao.message);
+    return;
+  }
+
+  alert('Venda aprovada e estoque atualizado.');
+  await carregarLogs();
+  await carregarProdutos();
 }
 
 async function recusarPedido(logId) {
-  if (!confirm("Tem certeza que deseja RECUSAR/EXCLUIR este pedido?\nO estoque não será alterado.")) return;
-  
-  await supabaseClient.from('logs_pedidos').delete().eq('id', logId);
-  alert("Pedido excluído.");
-  carregarLogs();
+  if (!confirm('Recusar este pedido? O estoque não será alterado.')) return;
+
+  const { error } = await supabaseClient
+    .from('logs_pedidos')
+    .update({ status: 'recusado' })
+    .eq('id', logId)
+    .neq('status', 'aprovado');
+
+  if (error) {
+    alert('Não foi possível recusar o pedido: ' + error.message);
+    return;
+  }
+
+  alert('Pedido recusado.');
+  await carregarLogs();
 }
 
 // ==========================================
