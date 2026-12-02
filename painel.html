@@ -208,7 +208,7 @@ tailwind.config = { theme: { extend: { colors: {
             <h2 class="text-3xl font-bold text-[#26392f]">📦 Produtos Cadastrados</h2>
             <div class="flex gap-2 items-center w-full md:w-auto">
               <input type="text" id="buscaProdutos" class="form-input py-1 text-lg w-full md:w-64" placeholder="🔍 Buscar produto..." oninput="renderizarTabela()">
-              <button type="button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-3 border-2 border-red-900 shadow-[2px_2px_0_#7f1d1d] text-sm" onclick="apagarTudo()">🗑️ Apagar Tudo</button>
+              <button type="button" id="btnApagarTms" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-3 border-2 border-red-900 shadow-[2px_2px_0_#7f1d1d] text-sm" onclick="apagarTodasTms()">🗑️ Apagar todas as TMs</button>
             </div>
         </div>
         
@@ -760,13 +760,45 @@ async function abaterEstoqueManual(id) {
   await carregarProdutos();
 }
 
-async function apagarTudo() {
-  if (!confirm("⚠️ CUIDADO!\n\nIsso vai apagar TODOS os produtos do banco de dados. Tem certeza absoluta?")) return;
-  const btn = event.target; btn.disabled = true; btn.textContent = 'Apagando...';
-  const { error } = await supabaseClient.from('produtos').delete().neq('id', 0);
-  btn.disabled = false; btn.textContent = '🗑️ Apagar Tudo';
-  if (error) alert("Erro ao apagar tudo: " + error.message);
-  else { alert("✅ Todos os produtos foram apagados!"); carregarProdutos(); }
+async function apagarTodasTms() {
+  if (!NICK_VENDEDOR) {
+    alert('Sessão expirada. Entre novamente no painel.');
+    mostrarModalLogin();
+    return;
+  }
+
+  const confirmar = confirm(
+    'ATENÇÃO: esta ação apagará permanentemente todas as TMs cadastradas.\n' +
+    'Silver e Pokémon não serão apagados. Deseja continuar?'
+  );
+  if (!confirmar) return;
+
+  const btn = document.getElementById('btnApagarTms');
+  if (btn) { btn.disabled = true; btn.textContent = 'Apagando TMs...'; }
+
+  try {
+    // Filtra pelo tipo do produto em vez de comparar ID com 0
+    // (o ID pode ser UUID ou outro tipo, dependendo do schema).
+    const { data, error } = await supabaseClient
+      .from('produtos')
+      .delete()
+      .eq('tipo', 'tm')
+      .select('id');
+
+    if (error) {
+      alert('Não foi possível apagar as TMs: ' + error.message +
+            '\nVerifique a política RLS de DELETE para a conta do painel.');
+      return;
+    }
+
+    const total = Array.isArray(data) ? data.length : 0;
+    alert(`${total} TM(s) apagada(s). Silver e Pokémon foram mantidos.`);
+    await carregarProdutos();
+  } catch (e) {
+    alert('Falha inesperada ao apagar TMs: ' + (e?.message || e));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🗑️ Apagar todas as TMs'; }
+  }
 }
 
 // ==========================================
